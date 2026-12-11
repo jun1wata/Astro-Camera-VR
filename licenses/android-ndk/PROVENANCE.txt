@@ -1,0 +1,8 @@
+Android NDK r27c (27.2.12479018)
+Google's Android ARM64 libc++_shared.so is bundled.
+SHA-256 f9992c4ba6b7c5a716e3a202fceb1ce029d6a2b0605838ac6b3219f489dd7970
+NDK compiler clang-r522817c, LLVM base 3c92011b600bdf70424e2547594dd461fe411a41.
+The NDK NOTICE files cover its toolchain; related libc++, libc++abi, libunwind and compiler-rt notices are included. The build uses the NDK CRT, builtins, C++ headers and template code. The standalone CRT or libunwind shared objects are not packaged as separate APK files.
+
+Android NDK r27c（27.2.12479018）
+Google公式NDKのAndroid ARM64 libc++_shared.soを収録しています。NDKのCRT、ビルトイン、C++ヘッダーとテンプレート由来コードを使用します。libc++abiとlibunwindの由来は共有ランタイムのシンボルでも照合しました。NDKとLLVMのNOTICE、ライセンス原文、旧ライセンス表記は一覧の各項目から確認できます。

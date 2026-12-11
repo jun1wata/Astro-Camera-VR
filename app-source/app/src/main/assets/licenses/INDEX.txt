@@ -1,0 +1,25 @@
+# Group, English title, Japanese title, English document, Japanese document, asset path (tab separated)
+astrocameravr	Astro Camera VR	Astro Camera VR	Project rights and status	独自コードの権利情報	astrocameravr/RIGHTS.txt
+astrocameravr	Astro Camera VR	Astro Camera VR	MIT License original	MITライセンス原文	astrocameravr/LICENSE.txt
+qhyccd	QHYCCD SDK	QHYCCD SDK	Rights information	権利情報	qhyccd/RIGHTS.txt
+libusb	libusb v1.0.27	libusb v1.0.27	LGPL 2.1 original	LGPL 2.1原文	libusb/COPYING.txt
+libusb	libusb v1.0.27	libusb v1.0.27	Upstream copyright	上流著作権表示	libusb/COPYRIGHT.txt
+libusb	libusb v1.0.27	libusb v1.0.27	Source and build	対応ソースとビルド	libusb/PROVENANCE.txt
+android-ndk	Android NDK r27c	Android NDK r27c	Origin of the runtime	ランタイムの由来	android-ndk/PROVENANCE.txt
+android-ndk	Android NDK r27c	Android NDK r27c	NOTICE	NOTICE	android-ndk/NOTICE.txt
+android-ndk	Android NDK r27c	Android NDK r27c	NOTICE.toolchain	NOTICE.toolchain	android-ndk/NOTICE.toolchain.txt
+android-ndk	Android NDK r27c	Android NDK r27c	source.properties	source.properties	android-ndk/source.properties.txt
+android-ndk	Android NDK r27c	Android NDK r27c	Clang source information	Clang source information	android-ndk/clang_source_info.md.txt
+libcxx	libc++	libc++	License original	ライセンス原文	libcxx/LICENSE.txt
+libcxxabi	libc++abi	libc++abi	License original	ライセンス原文	libcxxabi/LICENSE.txt
+libunwind	libunwind	libunwind	License original	ライセンス原文	libunwind/LICENSE.txt
+llvm	LLVM	LLVM	License original	ライセンス原文	llvm/LICENSE.txt
+compiler-rt	compiler-rt	compiler-rt	License original	ライセンス原文	compiler-rt/LICENSE.txt
+libcxx	libc++	libc++	Contributors	著作権者・貢献者	libcxx/CREDITS.txt
+kotlin	Kotlin 2.2.10	Kotlin 2.2.10	Apache License 2.0	Apache License 2.0原文	kotlin/LICENSE.txt
+kotlin	Kotlin 2.2.10	Kotlin 2.2.10	Source attribution	ソースの著作権表示	kotlin/ATTRIBUTION.txt
+jetbrains-annotations	JetBrains Annotations 13.0	JetBrains Annotations 13.0	Apache License 2.0	Apache License 2.0原文	jetbrains-annotations/LICENSE.txt
+jetbrains-annotations	JetBrains Annotations 13.0	JetBrains Annotations 13.0	Source attribution	ソースの著作権表示	jetbrains-annotations/ATTRIBUTION.txt
+app-assets	Other materials	その他の素材	Launcher icon	ランチャーアイコン	app-assets/RIGHTS.txt
+notices	THIRD_PARTY_NOTICES	第三者ライセンス通知	English	英語	THIRD_PARTY_NOTICES.txt
+notices	THIRD_PARTY_NOTICES	第三者ライセンス通知	Japanese	日本語	THIRD_PARTY_NOTICES_JA.txt

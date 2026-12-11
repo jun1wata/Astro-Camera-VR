@@ -1,0 +1,101 @@
+name: Camera Compatibility Report
+description: Report the functions you actually tested
+title: "Camera Compatibility Report - "
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Reports are public. Review the diagnostic report and any attachments before posting. Remove credentials, tokens, email addresses and device serial numbers. Report only the functions you tested. 日本語でも報告できます。
+  - type: input
+    id: camera
+    attributes:
+      label: QHY Camera Model
+  - type: input
+    id: quest
+    attributes:
+      label: Meta Quest Model
+  - type: input
+    id: app
+    attributes:
+      label: Astro Camera VR Version
+  - type: input
+    id: sdk
+    attributes:
+      label: QHY SDK Version
+  - type: input
+    id: usb
+    attributes:
+      label: USB Connection
+  - type: input
+    id: hub
+    attributes:
+      label: USB Hub
+  - type: input
+    id: power
+    attributes:
+      label: External Power Supply
+  - type: dropdown
+    id: detection
+    attributes:
+      label: Camera Detection Result
+      options:
+        - Untested
+        - Works
+        - Failed
+        - Intermittent
+  - type: dropdown
+    id: live
+    attributes:
+      label: LIVE Capture Result
+      options:
+        - Untested
+        - Works
+        - Failed
+        - Intermittent
+  - type: dropdown
+    id: raw8
+    attributes:
+      label: RAW8 Result
+      options:
+        - Untested
+        - Works
+        - Failed
+        - Intermittent
+  - type: dropdown
+    id: raw16
+    attributes:
+      label: RAW16 Result
+      options:
+        - Untested
+        - Works
+        - Failed
+        - Intermittent
+  - type: input
+    id: resolution
+    attributes:
+      label: Resolution
+  - type: input
+    id: traffic
+    attributes:
+      label: USB Traffic
+  - type: input
+    id: stability
+    attributes:
+      label: Stability
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem observed
+      description: Note the symptom and which capture features you actually tried.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction Steps
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: Diagnostic Report
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional Notes

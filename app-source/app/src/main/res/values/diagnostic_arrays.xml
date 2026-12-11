@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="diag_outcomes">
+        <item>Working correctly</item>
+        <item>Partially working</item>
+        <item>Camera not detected</item>
+        <item>Connection failed</item>
+        <item>No live image</item>
+        <item>Live capture stopped</item>
+        <item>Incorrect colors</item>
+        <item>Image saving failed</item>
+        <item>Other</item>
+    </string-array>
+</resources>

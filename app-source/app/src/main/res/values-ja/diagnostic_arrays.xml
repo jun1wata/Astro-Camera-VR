@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="diag_outcomes">
+        <item>正常に動作した</item>
+        <item>一部の機能が動作しない</item>
+        <item>カメラを認識しない</item>
+        <item>カメラに接続できない</item>
+        <item>LIVE画像が表示されない</item>
+        <item>LIVE画像が途中で停止する</item>
+        <item>色が正しく表示されない</item>
+        <item>画像保存に失敗する</item>
+        <item>その他</item>
+    </string-array>
+</resources>

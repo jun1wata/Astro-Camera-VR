@@ -1,0 +1,163 @@
+libusb-1.0.27/libusb/core.c
+ * Copyright © 2012-2023 Nathan Hjelm <hjelmn@cs.unm.edu>
+ * Copyright © 2007-2008 Daniel Drake <dsd@gentoo.org>
+ * Copyright © 2001 Johannes Erdfelt <johannes@erdfelt.com>
+
+libusb-1.0.27/libusb/strerror.c
+ * Copyright © 2013 Hans de Goede <hdegoede@redhat.com>
+
+libusb-1.0.27/libusb/libusbi.h
+ * Copyright © 2007-2009 Daniel Drake <dsd@gentoo.org>
+ * Copyright © 2001 Johannes Erdfelt <johannes@erdfelt.com>
+ * Copyright © 2019 Nathan Hjelm <hjelmn@cs.umm.edu>
+ * Copyright © 2019-2020 Google LLC. All rights reserved.
+ * Copyright © 2020 Chris Dickens <christopher.a.dickens@gmail.com>
+
+libusb-1.0.27/libusb/sync.c
+ * Copyright © 2007-2008 Daniel Drake <dsd@gentoo.org>
+ * Copyright © 2019 Nathan Hjelm <hjelmn@cs.unm.edu>
+ * Copyright © 2019 Google LLC. All rights reserved.
+
+libusb-1.0.27/libusb/descriptor.c
+ * Copyright © 2007 Daniel Drake <dsd@gentoo.org>
+ * Copyright © 2001 Johannes Erdfelt <johannes@erdfelt.com>
+
+libusb-1.0.27/libusb/io.c
+ * Copyright © 2007-2009 Daniel Drake <dsd@gentoo.org>
+ * Copyright © 2001 Johannes Erdfelt <johannes@erdfelt.com>
+ * Copyright © 2019-2022 Nathan Hjelm <hjelmn@cs.unm.edu>
+ * Copyright © 2019-2022 Google LLC. All rights reserved.
+
+libusb-1.0.27/libusb/libusb.h
+ * Copyright © 2001 Johannes Erdfelt <johannes@erdfelt.com>
+ * Copyright © 2007-2008 Daniel Drake <dsd@gentoo.org>
+ * Copyright © 2012 Pete Batard <pete@akeo.ie>
+ * Copyright © 2012-2023 Nathan Hjelm <hjelmn@cs.unm.edu>
+ * Copyright © 2014-2020 Chris Dickens <christopher.a.dickens@gmail.com>
+
+libusb-1.0.27/libusb/hotplug.c
+ * Copyright © 2012-2021 Nathan Hjelm <hjelmn@mac.com>
+ * Copyright © 2012-2013 Peter Stuge <peter@stuge.se>
+
+libusb-1.0.27/libusb/os/threads_windows.c
+ * Copyright © 2010 Michael Plante <michael.plante@gmail.com>
+ * Copyright © 2020 Chris Dickens <christopher.a.dickens@gmail.com>
+
+libusb-1.0.27/libusb/os/threads_posix.h
+ * Copyright © 2010 Peter Stuge <peter@stuge.se>
+
+libusb-1.0.27/libusb/os/windows_common.h
+ * Copyright © 2012-2013 RealVNC Ltd.
+ * Copyright © 2009-2012 Pete Batard <pete@akeo.ie>
+ * Copyright © 2014-2020 Chris Dickens <christopher.a.dickens@gmail.com>
+
+libusb-1.0.27/libusb/os/events_posix.h
+ * Copyright © 2020 Chris Dickens <christopher.a.dickens@gmail.com>
+
+libusb-1.0.27/libusb/os/netbsd_usb.c
+ * Copyright © 2011 Martin Pieuchot <mpi@openbsd.org>
+
+libusb-1.0.27/libusb/os/threads_windows.h
+ * Copyright © 2010 Michael Plante <michael.plante@gmail.com>
+
+libusb-1.0.27/libusb/os/events_windows.c
+ * Copyright © 2020 Chris Dickens <christopher.a.dickens@gmail.com>
+
+libusb-1.0.27/libusb/os/windows_usbdk.c
+ * Copyright © 2014 Red Hat, Inc.
+
+libusb-1.0.27/libusb/os/darwin_usb.h
+ * Copyright © 2008-2023 Nathan Hjelm <hjelmn@users.sourceforge.net>
+ * Copyright © 2019-2023 Google LLC. All rights reserved.
+
+libusb-1.0.27/libusb/os/windows_winusb.h
+ * Copyright © 2009-2012 Pete Batard <pete@akeo.ie>
+
+libusb-1.0.27/libusb/os/openbsd_usb.c
+ * Copyright © 2011-2013 Martin Pieuchot <mpi@openbsd.org>
+
+libusb-1.0.27/libusb/os/haiku_usb_raw.h
+ * Copyright 2006-2008, Haiku Inc. All rights reserved.
+
+libusb-1.0.27/libusb/os/threads_posix.c
+ * Copyright © 2011 Vitali Lovich <vlovich@aliph.com>
+ * Copyright © 2011 Peter Stuge <peter@stuge.se>
+
+libusb-1.0.27/libusb/os/linux_udev.c
+ * Copyright (C) 2007-2009 Daniel Drake <dsd@gentoo.org>
+ * Copyright (c) 2001 Johannes Erdfelt <johannes@erdfelt.com>
+ * Copyright (c) 2012-2013 Nathan Hjelm <hjelmn@mac.com>
+
+libusb-1.0.27/libusb/os/windows_usbdk.h
+* Copyright © 2014 Red Hat, Inc.
+
+libusb-1.0.27/libusb/os/windows_common.c
+ * Copyright © 2009-2012 Pete Batard <pete@akeo.ie>
+
+libusb-1.0.27/libusb/os/events_windows.h
+ * Copyright © 2020 Chris Dickens <christopher.a.dickens@gmail.com>
+
+libusb-1.0.27/libusb/os/sunos_usb.c
+ * Copyright (c) 2016, Oracle and/or its affiliates.
+ * Copyright 2023 Oxide Computer Company
+
+libusb-1.0.27/libusb/os/linux_usbfs.c
+ * Copyright © 2007-2009 Daniel Drake <dsd@gentoo.org>
+ * Copyright © 2001 Johannes Erdfelt <johannes@erdfelt.com>
+ * Copyright © 2013 Nathan Hjelm <hjelmn@mac.com>
+ * Copyright © 2012-2013 Hans de Goede <hdegoede@redhat.com>
+ * Copyright © 2020 Chris Dickens <christopher.a.dickens@gmail.com>
+
+libusb-1.0.27/libusb/os/null_usb.c
+ * Copyright © 2019 Pino Toscano <toscano.pino@tiscali.it>
+
+libusb-1.0.27/libusb/os/windows_winusb.c
+ * Copyright © 2009-2012 Pete Batard <pete@akeo.ie>
+ * Copyright © 2016-2018 Chris Dickens <christopher.a.dickens@gmail.com>
+
+libusb-1.0.27/libusb/os/linux_usbfs.h
+ * Copyright © 2007 Daniel Drake <dsd@gentoo.org>
+ * Copyright © 2001 Johannes Erdfelt <johannes@erdfelt.com>
+
+libusb-1.0.27/libusb/os/linux_netlink.c
+ * Copyright (C) 2007-2009 Daniel Drake <dsd@gentoo.org>
+ * Copyright (c) 2001 Johannes Erdfelt <johannes@erdfelt.com>
+ * Copyright (c) 2013 Nathan Hjelm <hjelmn@mac.com>
+ * Copyright (c) 2016 Chris Dickens <christopher.a.dickens@gmail.com>
+
+libusb-1.0.27/libusb/os/haiku_usb.h
+ * Copyright © 2014 Akshay Jaggi <akshay1994.leo@gmail.com>
+
+libusb-1.0.27/libusb/os/darwin_usb.c
+ * Copyright © 2008-2023 Nathan Hjelm <hjelmn@cs.unm.edu>
+ * Copyright © 2019-2023 Google LLC. All rights reserved.
+
+libusb-1.0.27/libusb/os/events_posix.c
+ * Copyright © 2020 Chris Dickens <christopher.a.dickens@gmail.com>
+
+libusb-1.0.27/libusb/os/sunos_usb.h
+ * Copyright (c) 2016, Oracle and/or its affiliates.
+
+libusb-1.0.27/android/jni/tests.mk
+# Copyright © 2012-2013 RealVNC Ltd. <toby.gray@realvnc.com>
+
+libusb-1.0.27/android/jni/examples.mk
+# Copyright © 2012-2013 RealVNC Ltd. <toby.gray@realvnc.com>
+
+libusb-1.0.27/android/jni/Android.mk
+# Copyright © 2012-2013 RealVNC Ltd. <toby.gray@realvnc.com>
+
+libusb-1.0.27/android/jni/Application.mk
+# Copyright © 2012-2013 RealVNC Ltd. <toby.gray@realvnc.com>
+
+libusb-1.0.27/android/jni/libusb.mk
+# Copyright © 2012-2013 RealVNC Ltd. <toby.gray@realvnc.com>
+
+libusb-1.0.27/android/examples/unrooted_android.c
+ *  Copyright 2020-2021 Peter Stoiber
+
+libusb-1.0.27/android/examples/unrooted_android.h
+ *  Copyright 2021 Peter Stoiber
+
+libusb-1.0.27/android/config.h
+ * Copyright © 2012-2013 RealVNC Ltd. <toby.gray@realvnc.com>

@@ -1,0 +1,25 @@
+QHYCCD Android SDK — rights information
+
+Runtime version 26.6.8.12; headers 24.9.9.13; Android ARM64.
+libqhyccd.a is statically linked into libqhycamera.so and carries 94 named RAM firmware payloads.
+Official SDK source: https://www.qhyccd.com/file/repository/latestSoftAndDirver/Demo/AndroidDemo/Android_Demo_Basic.zip
+SDK ZIP SHA-256: 3f0693d3969eb9fa1b8b35fff76f4c759b0fc191ad5abd1272024530f8ac961f
+Static libqhyccd.a SHA-256: 1c186c6aab2acb252e79a1de8936862c2c65f76bf09895fb1afd9ebcbad300a3
+
+Copyright and applicable terms belong to QHYCCD and the relevant third-party rights holders. On 2026-12-11, QHYCCD authorized inclusion of its officially downloadable SDK libraries and firmware in the free Astro Camera VR release application. Sixty-three of the 94 unmodified RAM firmware images use the FX3 boot-image format and retain the embedded notice Copyright (c) 1996-2008 Express Logic Inc. and the version string ThreadX ARM9/RVDS Version G5.1.5.1. The host transfers these images to compatible QHY cameras. The distribution preparation relies on the QHYCCD permission above and the Infineon Developer Community accepted answer of 2026-11-18 on binary firmware downloaded by a host into FX3 RAM, using precompiled SDK libraries without the full SDK source. The Infineon answer describes its forum case. The app bundle supplies neither the full FX3 SDK source nor standalone QHY SDK or firmware files. The firmware and legacy ThreadX remain subject to their applicable terms.
+See https://community.infineon.com/t5/USB-superspeed-peripherals/May-a-firmware-image-built-with-the-FX3-SDK-be-offered-for-download-when-the/td-p/1291153
+
+Historical INDI CC BY 3.0 and 2014 firmware notices are audit evidence; application to this Android SDK has not been established.
+
+QHYCCD Android SDK — 権利情報
+
+実行時版 26.6.8.12、ヘッダー版 24.9.9.13、Android ARM64。
+libqhyccd.aをlibqhycamera.soへ静的リンクし、名前付きRAMファームウェア94件を内包しています。
+公式SDK取得元 https://www.qhyccd.com/file/repository/latestSoftAndDirver/Demo/AndroidDemo/Android_Demo_Basic.zip
+SDK ZIP SHA-256 3f0693d3969eb9fa1b8b35fff76f4c759b0fc191ad5abd1272024530f8ac961f
+静的libqhyccd.a SHA-256 1c186c6aab2acb252e79a1de8936862c2c65f76bf09895fb1afd9ebcbad300a3
+
+著作権と適用条件はQHYCCDおよび該当する第三者権利者に帰属します。QHYCCDは2026年12月11日、公式配布する同社のSDKライブラリとファームウェアを無料版Astro Camera VRのリリースアプリに含めることを許諾しました。94件の未改変RAMファームウェアのうち63件はFX3ブートイメージ形式で、Copyright (c) 1996-2008 Express Logic Inc. と ThreadX ARM9/RVDS Version G5.1.5.1 の表示を保持しています。本アプリは対応するQHYカメラのRAMにホストから転送します。上記QHYCCDの組み込み許諾と、プリコンパイル済みSDKライブラリを用いSDKソース全体を配布しないFX3 RAM転送用ファームウェアに関する2026年11月18日のInfineon公式コミュニティの承認済み回答を根拠に配布準備を進めます。Infineonの回答はフォーラムの質問事例に対するものです。FX3 SDKソース全体、QHY SDK単体、ファームウェア単体は本アプリの配布物に含めません。FWと旧ThreadXにはそれぞれの権利条件が適用されます。
+参照 https://community.infineon.com/t5/USB-superspeed-peripherals/May-a-firmware-image-built-with-the-FX3-SDK-be-offered-for-download-when-the/td-p/1291153
+
+INDIのCC BY 3.0表記と2014年の旧FW許諾文は監査資料として保全しており、このAndroid SDKへの適用は確認できていません。

@@ -1,0 +1,278 @@
+[
+  {
+    "vendor": "QHYCCD",
+    "sdkVersion": "24.11.20.16",
+    "family": "QHY5III585",
+    "vid": "0x1618",
+    "bootPid": "0x0585",
+    "runtimePid": "0x0586",
+    "sdkModels": [
+      "QHY5III585C",
+      "QHY5III585M"
+    ],
+    "raw16LeModels": ["QHY5III585C"],
+    "staticModels": [
+      "QHY5III585C-",
+      "QHY5III585M-"
+    ],
+    "fwSymbol": "_ZL14QHY5III585_img",
+    "usbSlot": 100,
+    "confidence": "A",
+    "hardwareVerified": true,
+    "initialTraffic": 0,
+    "permissions": {
+      "usbInfo": true,
+      "androidPermission": true,
+      "runtimeRegistration": true,
+      "identify": true,
+      "initialize": true,
+      "live": true,
+      "ramTransfer": true,
+      "normal": true,
+      "attach": true
+    },
+    "reason": "verified_boot_route"
+  },
+  {
+    "vendor": "QHYCCD",
+    "sdkVersion": "24.11.20.16",
+    "family": "QHY5III462",
+    "vid": "0x1618",
+    "bootPid": "0x0462",
+    "runtimePid": "0x0463",
+    "sdkModels": [
+      "QHY5III462M"
+    ],
+    "staticModels": [
+      "QHY5III462C-",
+      "QHY5III462M-"
+    ],
+    "fwSymbol": "_ZL14QHY5III462_img",
+    "usbSlot": 80,
+    "confidence": "B",
+    "hardwareVerified": false,
+    "initialTraffic": null,
+    "permissions": {
+      "usbInfo": true,
+      "androidPermission": true,
+      "runtimeRegistration": true,
+      "identify": true,
+      "initialize": true,
+      "live": true,
+      "ramTransfer": false,
+      "normal": false,
+      "attach": false
+    },
+    "reason": "runtime_capture_only"
+  },
+  {
+    "vendor": "QHYCCD",
+    "sdkVersion": "24.11.20.16",
+    "family": "QHY5III678",
+    "vid": "0x1618",
+    "bootPid": "0x0678",
+    "runtimePid": "0x0679",
+    "sdkModels": [
+      "QHY5III678M"
+    ],
+    "staticModels": [
+      "QHY5III678C-",
+      "QHY5III678M-"
+    ],
+    "fwSymbol": "_ZL14QHY5III678_img",
+    "usbSlot": 103,
+    "confidence": "B",
+    "hardwareVerified": false,
+    "initialTraffic": null,
+    "permissions": {
+      "usbInfo": true,
+      "androidPermission": true,
+      "runtimeRegistration": true,
+      "identify": true,
+      "initialize": true,
+      "live": true,
+      "ramTransfer": false,
+      "normal": false,
+      "attach": false
+    },
+    "reason": "runtime_capture_only"
+  },
+  {
+    "vendor": "QHYCCD",
+    "sdkVersion": "24.11.20.16",
+    "family": "QHY5III174",
+    "vid": "0x1618",
+    "bootPid": "0x0174",
+    "runtimePid": "0x0175",
+    "sdkModels": [],
+    "staticModels": [
+      "QHY5III174C-",
+      "QHY5III174M-"
+    ],
+    "fwSymbol": "_ZL14QHY5III174_img",
+    "usbSlot": 33,
+    "confidence": "B",
+    "hardwareVerified": false,
+    "initialTraffic": null,
+    "permissions": {
+      "usbInfo": true,
+      "androidPermission": true,
+      "runtimeRegistration": true,
+      "identify": true,
+      "initialize": true,
+      "live": true,
+      "ramTransfer": false,
+      "normal": false,
+      "attach": false
+    },
+    "reason": "runtime_live_trial"
+  },
+  {
+    "vendor": "QHYCCD",
+    "sdkVersion": "24.11.20.16",
+    "family": "QHY5III178",
+    "vid": "0x1618",
+    "bootPid": "0x0178",
+    "runtimePid": "0x0179",
+    "sdkModels": [],
+    "staticModels": [
+      "QHY5III178C-",
+      "QHY5III178M-"
+    ],
+    "fwSymbol": "_ZL14QHY5III178_img",
+    "usbSlot": 35,
+    "confidence": "B",
+    "hardwareVerified": false,
+    "initialTraffic": null,
+    "permissions": {
+      "usbInfo": true,
+      "androidPermission": true,
+      "runtimeRegistration": true,
+      "identify": true,
+      "initialize": true,
+      "live": true,
+      "ramTransfer": false,
+      "normal": false,
+      "attach": false
+    },
+    "reason": "runtime_live_trial"
+  },
+  {
+    "vendor": "QHYCCD",
+    "sdkVersion": "24.11.20.16",
+    "family": "QHY5III200",
+    "vid": "0x1618",
+    "bootPid": "0x0200",
+    "runtimePid": "0x0201",
+    "sdkModels": [],
+    "staticModels": [
+      "QHY5III200M-"
+    ],
+    "fwSymbol": "_ZL14QHY5III200_img",
+    "usbSlot": 99,
+    "confidence": "B",
+    "hardwareVerified": false,
+    "initialTraffic": null,
+    "permissions": {
+      "usbInfo": true,
+      "androidPermission": true,
+      "runtimeRegistration": true,
+      "identify": true,
+      "initialize": true,
+      "live": true,
+      "ramTransfer": false,
+      "normal": false,
+      "attach": false
+    },
+    "reason": "runtime_live_trial"
+  },
+  {
+    "vendor": "QHYCCD",
+    "sdkVersion": "24.11.20.16",
+    "family": "QHY5III290",
+    "vid": "0x1618",
+    "bootPid": "0x0290",
+    "runtimePid": "0x0291",
+    "sdkModels": [],
+    "staticModels": [
+      "QHY5III290C-",
+      "QHY5III290M-"
+    ],
+    "fwSymbol": "_ZL14QHY5III290_img",
+    "usbSlot": 46,
+    "confidence": "B",
+    "hardwareVerified": false,
+    "initialTraffic": null,
+    "permissions": {
+      "usbInfo": true,
+      "androidPermission": true,
+      "runtimeRegistration": true,
+      "identify": true,
+      "initialize": true,
+      "live": true,
+      "ramTransfer": false,
+      "normal": false,
+      "attach": false
+    },
+    "reason": "runtime_live_trial"
+  },
+  {
+    "vendor": "QHYCCD",
+    "sdkVersion": "24.11.20.16",
+    "family": "QHY5III568",
+    "vid": "0x1618",
+    "bootPid": "0x0568",
+    "runtimePid": "0x0569",
+    "sdkModels": [],
+    "staticModels": [
+      "QHY5III568C-",
+      "QHY5III568M-"
+    ],
+    "fwSymbol": "_ZL14QHY5III568_img",
+    "usbSlot": 108,
+    "confidence": "B",
+    "hardwareVerified": false,
+    "initialTraffic": null,
+    "permissions": {
+      "usbInfo": true,
+      "androidPermission": true,
+      "runtimeRegistration": true,
+      "identify": true,
+      "initialize": true,
+      "live": true,
+      "ramTransfer": false,
+      "normal": false,
+      "attach": false
+    },
+    "reason": "runtime_live_trial"
+  },
+  {
+    "vendor": "QHYCCD",
+    "sdkVersion": "24.11.20.16",
+    "family": "QHY5II",
+    "vid": "0x1618",
+    "bootPid": "0x0920",
+    "runtimePid": "0x0921",
+    "sdkModels": [],
+    "staticModels": [
+      "QHY5II-M-"
+    ],
+    "fwSymbol": "_ZL10QHY5II_HEX",
+    "usbSlot": 0,
+    "confidence": "B",
+    "hardwareVerified": false,
+    "initialTraffic": null,
+    "permissions": {
+      "usbInfo": true,
+      "androidPermission": false,
+      "runtimeRegistration": false,
+      "identify": false,
+      "initialize": false,
+      "live": false,
+      "ramTransfer": false,
+      "normal": false,
+      "attach": false
+    },
+    "reason": "legacy_boot_and_model_unverified"
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "origin": "https://www.qhyccd.com/file/repository/latestSoftAndDirver/Demo/AndroidDemo/Android_Demo_Basic.zip",
+  "zipSha256": "3f0693d3969eb9fa1b8b35fff76f4c759b0fc191ad5abd1272024530f8ac961f",
+  "archivePrefix": "Basic_Live/app/src/main/",
+  "runtimeVersion": "26.6.8.12",
+  "headerVersion": "24.9.9.13",
+  "entries": [
+    {
+      "source": "cpp/include/config.h",
+      "target": "include/config.h",
+      "sha256": "19edf812f8a68775318062a1c1c73fcf853e0509c73f0b196f4609af46b37167"
+    },
+    {
+      "source": "cpp/include/qhyccd.h",
+      "target": "include/qhyccd.h",
+      "sha256": "9d0908804d9a331b06bedbf157519ea2e085ed45bedf470cb7ba8a88cc3d213d"
+    },
+    {
+      "source": "cpp/include/qhyccdcamdef.h",
+      "target": "include/qhyccdcamdef.h",
+      "sha256": "c75dde8c58fa2886b26b4958939db350dada77526dc798e59aa8b613034dbc22"
+    },
+    {
+      "source": "cpp/include/qhyccderr.h",
+      "target": "include/qhyccderr.h",
+      "sha256": "87e41f00181941a6735e75ea3283c96aad2a1c6a33412c05b79a15aa798fec2e"
+    },
+    {
+      "source": "cpp/include/qhyccdstruct.h",
+      "target": "include/qhyccdstruct.h",
+      "sha256": "005ad53321419f6a13903cf89ae50b9b2f01e10b06f42b9a699aba5d6d005f3d"
+    },
+    {
+      "source": "jniLibs/arm64-v8a/libqhyccd.a",
+      "target": "arm64-v8a/libqhyccd.a",
+      "sha256": "1c186c6aab2acb252e79a1de8936862c2c65f76bf09895fb1afd9ebcbad300a3"
+    },
+    {
+      "source": "jniLibs/arm64-v8a/libusb1.0.so",
+      "target": "arm64-v8a/libusb1.0.so",
+      "sha256": "387c8e2f6c5a8f4339c7ef8215440b83bf6a8004d9b22cd83ff3651b99d71e4c"
+    },
+    {
+      "source": "jniLibs/arm64-v8a/libc++_shared.so",
+      "target": "arm64-v8a/libc++_shared.so",
+      "sha256": "e69496a4aeb51ebe61d0775ae9fefc76eee640f12317aa5174da67e5d4ec8fd6"
+    }
+  ],
+  "firmwareCount": 94,
+  "androidFdFirmwareCount": 93,
+  "workDirectory": "qhy-sdk-26.6.8.12",
+  "archiveFile": "qhy-android-26.6.8.12.zip"
+}

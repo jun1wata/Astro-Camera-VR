@@ -1,0 +1,16 @@
+*.apk
+*.a
+*.so
+*.dll
+*.exe
+*.p12
+*.jks
+*.keystore
+*.eml
+*.log
+*.part
+local.properties
+.gradle/
+.cxx/
+build/
+private/

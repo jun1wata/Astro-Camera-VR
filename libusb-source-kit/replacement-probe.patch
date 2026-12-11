@@ -1,0 +1,12 @@
+diff --git a/libusb/core.c b/libusb/core.c
+--- a/libusb/core.c
++++ b/libusb/core.c
+@@ -2720,7 +2720,7 @@
+ 	default: priority = ANDROID_LOG_UNKNOWN;
+ 	}
+-	__android_log_write(priority, "libusb", str);
++	__android_log_write(priority, "AstroUsbReplacement", str);
+ #elif defined(_WIN32)
+ 	UNUSED(level);
+ 	OutputDebugStringA(str);
+ #elif defined(HAVE_SYSLOG)

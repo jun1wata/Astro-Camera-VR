@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="roi_slot_measurement" translatable="false">Reset zoom to 0.5×</string>
+</resources>

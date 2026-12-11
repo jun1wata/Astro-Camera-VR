@@ -1,0 +1,65 @@
+name: Bug Report
+description: Describe a reproducible issue
+title: "Bug Report - "
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Reports are public. Review the diagnostic report and any attachments before posting. Remove credentials, tokens, email addresses and device serial numbers. Report only the functions you tested. 日本語でも報告できます。
+  - type: dropdown
+    id: component
+    attributes:
+      label: Application or Installer
+      options:
+        - Application
+        - Installer
+        - Both
+  - type: input
+    id: app
+    attributes:
+      label: Application Version
+  - type: input
+    id: installer
+    attributes:
+      label: Installer Version
+  - type: input
+    id: quest
+    attributes:
+      label: Quest Model
+  - type: input
+    id: camera
+    attributes:
+      label: Camera Model
+  - type: input
+    id: windows
+    attributes:
+      label: Windows Version
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Description
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: Diagnostic Report
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots (optional)
+      description: Attach an error screenshot if useful. Review it for personal information first.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional Notes

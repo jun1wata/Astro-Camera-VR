@@ -1,0 +1,43 @@
+Astro Camera VR — third-party notices
+Stage 2.9.1 release candidate. Publication requires separate final approval.
+
+Astro Camera VR — project-authored code
+Copyright (c) 2026 Junichi Watanabe
+
+Astro Camera VR project-authored code is licensed under the MIT License. QHY headers, the QHY SDK and firmware, third-party libraries, and externally owned assets carry their respective terms.
+
+
+QHYCCD Android SDK — rights information
+
+Runtime version 26.6.8.12; headers 24.9.9.13; Android ARM64.
+libqhyccd.a is statically linked into libqhycamera.so and carries 94 named RAM firmware payloads.
+Official SDK source: https://www.qhyccd.com/file/repository/latestSoftAndDirver/Demo/AndroidDemo/Android_Demo_Basic.zip
+SDK ZIP SHA-256: 3f0693d3969eb9fa1b8b35fff76f4c759b0fc191ad5abd1272024530f8ac961f
+Static libqhyccd.a SHA-256: 1c186c6aab2acb252e79a1de8936862c2c65f76bf09895fb1afd9ebcbad300a3
+
+Copyright and applicable terms belong to QHYCCD and the relevant third-party rights holders. On 2026-12-11, QHYCCD authorized inclusion of its officially downloadable SDK libraries and firmware in the free Astro Camera VR release application. Sixty-three of the 94 unmodified RAM firmware images use the FX3 boot-image format and retain the embedded notice Copyright (c) 1996-2008 Express Logic Inc. and the version string ThreadX ARM9/RVDS Version G5.1.5.1. The host transfers these images to compatible QHY cameras. The distribution preparation relies on the QHYCCD permission above and the Infineon Developer Community accepted answer of 2026-11-18 on binary firmware downloaded by a host into FX3 RAM, using precompiled SDK libraries without the full SDK source. The Infineon answer describes its forum case. The app bundle supplies neither the full FX3 SDK source nor standalone QHY SDK or firmware files. The firmware and legacy ThreadX remain subject to their applicable terms.
+See https://community.infineon.com/t5/USB-superspeed-peripherals/May-a-firmware-image-built-with-the-FX3-SDK-be-offered-for-download-when-the/td-p/1291153
+
+Historical INDI CC BY 3.0 and 2014 firmware notices are audit evidence; application to this Android SDK has not been established.
+
+libusb v1.0.27 — LGPL 2.1 or later
+
+Android ARM64 shared libusb1.0.so, built with NDK r27c (27.2.12479018), API 30.
+Upstream https://github.com/libusb/libusb/releases/tag/v1.0.27
+Commit d52e355daa09f17ce64819122cb067b8a2ee0d4b
+libusb-1.0.27.tar.bz2 SHA-256 ffaa41d741a8a3bee244ac8e54a72ea05bf2879663c098c82fc5757853441575
+Android binary SHA-256 e844b888b64a6b0165e2009db0cf70ea9111e3809f2615d33caced513eb04c40
+The production build uses unmodified upstream source. The replacement probe patch is for the exchange test only. The matching source, build and replacement scripts are provided alongside the intended release in libusb-source-kit.zip. Recipients may modify the work for their own use and reverse engineer it to debug those modifications as provided by LGPL 2.1 section 6. License text and upstream copyright notices are provided here.
+
+Android NDK r27c (27.2.12479018)
+Google's Android ARM64 libc++_shared.so is bundled.
+SHA-256 f9992c4ba6b7c5a716e3a202fceb1ce029d6a2b0605838ac6b3219f489dd7970
+NDK compiler clang-r522817c, LLVM base 3c92011b600bdf70424e2547594dd461fe411a41.
+The NDK NOTICE files cover its toolchain; related libc++, libc++abi, libunwind and compiler-rt notices are included. The build uses the NDK CRT, builtins, C++ headers and template code. The standalone CRT or libunwind shared objects are not packaged as separate APK files.
+
+LLVM, libc++, libc++abi, libunwind and compiler-rt: Apache License 2.0 with LLVM Exceptions; relevant legacy University of Illinois/NCSA and MIT terms are retained.
+Kotlin stdlib 2.2.10 and JetBrains Annotations 13.0: Apache License 2.0. Version-specific source attribution and applicable notices are included.
+
+Launcher icon / ランチャーアイコン
+The APK retains the project's independently created app_icon vector.
+APKにはプロジェクトで独自制作した既存のapp_iconを収録しています。

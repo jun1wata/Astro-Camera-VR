@@ -1,0 +1,6 @@
+Astro Camera VR — project-authored code
+Copyright (c) 2026 Junichi Watanabe
+
+Astro Camera VR project-authored code is licensed under the MIT License. QHY headers, the QHY SDK and firmware, third-party libraries, and externally owned assets carry their respective terms.
+
+Astro Camera VRの独自開発コードにはMIT Licenseを適用します。QHYのSDK・ヘッダー・ファームウェア、第三者ライブラリ、外部由来素材には、それぞれの権利条件が適用されます。

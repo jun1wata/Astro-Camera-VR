@@ -1,0 +1,132 @@
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+
+plugins {
+    id 'com.android.application'
+}
+
+def external = rootProject.astroDependenciesDir
+def publicTree = rootProject.projectDir.canonicalFile.toPath()
+def lock = new JsonSlurper().parse(rootProject.file('config/qhy-sdk.json'))
+def release = new JsonSlurper().parse(rootProject.file('config/release.json'))
+def sdk = new File(external, lock.workDirectory).canonicalFile
+def sha256 = { File file ->
+    def sha = MessageDigest.getInstance('SHA-256')
+    file.withInputStream { stream ->
+        byte[] buffer = new byte[65536]
+        for (int count = stream.read(buffer); count != -1; count = stream.read(buffer)) {
+            sha.update(buffer, 0, count)
+        }
+    }
+    sha.digest().encodeHex().toString()
+}
+lock.entries.findAll { it.target.startsWith('include/') || it.target == 'arm64-v8a/libqhyccd.a' }.each { entry ->
+    def input = new File(sdk, entry.target).canonicalFile
+    if (!input.toPath().startsWith(sdk.toPath()) || input.toPath().startsWith(publicTree)
+            || !input.isFile()) {
+        throw new GradleException("Missing verified QHY input: ${entry.target}. Run tools/prepare_qhy_sdk.py.")
+    }
+    if (sha256(input) != entry.sha256) {
+        throw new GradleException("QHY input SHA-256 mismatch: ${entry.target}")
+    }
+}
+def usbInput = providers.environmentVariable('ASTRO_ANDROID_LIBUSB').orNull
+if (usbInput == null) {
+    throw new GradleException('Set ASTRO_ANDROID_LIBUSB to the Stage 2.8.9 libusb build.')
+}
+def usb = file(usbInput).canonicalFile
+def usbSha = 'e844b888b64a6b0165e2009db0cf70ea9111e3809f2615d33caced513eb04c40'
+if (usb.name != 'libusb1.0.so' || usb.toPath().startsWith(publicTree) || !usb.isFile() || sha256(usb) != usbSha) {
+    throw new GradleException('Use the verified upstream Android libusb1.0.so from Stage 2.8.9.')
+}
+def ndkRevision = '27.2.12479018'
+def ndkLocation = providers.environmentVariable('ASTRO_ANDROID_NDK').orNull
+if (ndkLocation == null) {
+    throw new GradleException('Set ASTRO_ANDROID_NDK to Android NDK r27c.')
+}
+def selectedNdk = file(ndkLocation).canonicalFile
+def ndkProperties = new Properties()
+def ndkMetadata = new File(selectedNdk, 'source.properties')
+if (!ndkMetadata.isFile()) {
+    throw new GradleException('Android NDK source.properties is missing.')
+}
+ndkMetadata.withInputStream { ndkProperties.load(it) }
+if (ndkProperties.getProperty('Pkg.Revision') != ndkRevision) {
+    throw new GradleException("Android NDK revision ${ndkRevision} is required.")
+}
+def libcxx = new File(selectedNdk, 'toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so').canonicalFile
+def libcxxSha = 'f9992c4ba6b7c5a716e3a202fceb1ce029d6a2b0605838ac6b3219f489dd7970'
+if (!libcxx.toPath().startsWith(selectedNdk.toPath()) || !libcxx.isFile() || sha256(libcxx) != libcxxSha) {
+    throw new GradleException('The Android NDK r27c ARM64 libc++_shared.so checksum does not match.')
+}
+
+layout.buildDirectory.set(new File(rootProject.astroBuildDir, 'app'))
+
+// AGP does not package the NDK sysroot's imported runtime when ANDROID_STL is none.
+def runtimeJniLibs = layout.buildDirectory.dir('generated/verified-ndk-runtime')
+def stageNdkRuntime = tasks.register('stageNdkRuntime', Sync) {
+    from(libcxx) {
+        into 'arm64-v8a'
+    }
+    into runtimeJniLibs
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn stageNdkRuntime }
+
+android {
+    namespace = 'com.jun1wata.astrocameravr'
+    compileSdk = 36
+    ndkVersion = ndkRevision
+    ndkPath = selectedNdk.absolutePath
+    defaultConfig {
+        applicationId = release.packageName
+        minSdk = 30
+        targetSdk = 34
+        versionCode = release.versionCode
+        versionName = release.versionName
+        resValue 'string', 'release_version', versionName
+        resValue 'string', 'diagnostic_sdk_headers', lock.headerVersion
+        resValue 'string', 'diagnostic_sdk_hash', lock.entries.find { it.target == 'arm64-v8a/libqhyccd.a' }.sha256
+            resValue 'string', 'diagnostic_sdk_zip_hash', lock.zipSha256
+            resValue 'integer', 'diagnostic_sdk_fw_count', lock.firmwareCount.toString()
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=none', "-DASTRO_QHY_SDK=${sdk.absolutePath}",
+                    "-DASTRO_ANDROID_LIBUSB=${usb.absolutePath}",
+                    "-DASTRO_ANDROID_LIBCXX=${libcxx.absolutePath}"
+            }
+        }
+    }
+    buildTypes {
+        debug { signingConfig = null }
+    }
+    buildFeatures {
+        buildConfig = false
+        resValues = true
+    }
+    sourceSets.main.jniLibs.srcDir(runtimeJniLibs.get().asFile)
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    externalNativeBuild {
+        cmake {
+            path = file('src/main/cpp/CMakeLists.txt')
+            version = '3.22.1'
+            buildStagingDirectory = new File(rootProject.astroBuildDir, 'native')
+        }
+    }
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            keepDebugSymbols += ['**/libc++_shared.so', '**/libusb1.0.so']
+        }
+    }
+}

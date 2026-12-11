@@ -1,0 +1,37 @@
+Astro Camera VR — 第三者ライセンス通知
+Stage 2.9.1リリース候補。公開には別途最終承認が必要です。
+
+Copyright (c) 2026 Junichi Watanabe
+Astro Camera VRの独自開発コードにはMIT Licenseを適用します。QHYのSDK・ヘッダー・ファームウェア、第三者ライブラリ、外部由来素材には、それぞれの権利条件が適用されます。
+
+QHYCCD Android SDK — 権利情報
+
+実行時版 26.6.8.12、ヘッダー版 24.9.9.13、Android ARM64。
+libqhyccd.aをlibqhycamera.soへ静的リンクし、名前付きRAMファームウェア94件を内包しています。
+公式SDK取得元 https://www.qhyccd.com/file/repository/latestSoftAndDirver/Demo/AndroidDemo/Android_Demo_Basic.zip
+SDK ZIP SHA-256 3f0693d3969eb9fa1b8b35fff76f4c759b0fc191ad5abd1272024530f8ac961f
+静的libqhyccd.a SHA-256 1c186c6aab2acb252e79a1de8936862c2c65f76bf09895fb1afd9ebcbad300a3
+
+著作権と適用条件はQHYCCDおよび該当する第三者権利者に帰属します。QHYCCDは2026年12月11日、公式配布する同社のSDKライブラリとファームウェアを無料版Astro Camera VRのリリースアプリに含めることを許諾しました。94件の未改変RAMファームウェアのうち63件はFX3ブートイメージ形式で、Copyright (c) 1996-2008 Express Logic Inc. と ThreadX ARM9/RVDS Version G5.1.5.1 の表示を保持しています。本アプリは対応するQHYカメラのRAMにホストから転送します。上記QHYCCDの組み込み許諾と、プリコンパイル済みSDKライブラリを用いSDKソース全体を配布しないFX3 RAM転送用ファームウェアに関する2026年11月18日のInfineon公式コミュニティの承認済み回答を根拠に配布準備を進めます。Infineonの回答はフォーラムの質問事例に対するものです。FX3 SDKソース全体、QHY SDK単体、ファームウェア単体は本アプリの配布物に含めません。FWと旧ThreadXにはそれぞれの権利条件が適用されます。
+参照 https://community.infineon.com/t5/USB-superspeed-peripherals/May-a-firmware-image-built-with-the-FX3-SDK-be-offered-for-download-when-the/td-p/1291153
+
+INDIのCC BY 3.0表記と2014年の旧FW許諾文は監査資料として保全しており、このAndroid SDKへの適用は確認できていません。
+
+libusb v1.0.27 — LGPL 2.1以降
+
+NDK r27c（27.2.12479018）、API 30でビルドしたAndroid ARM64共有ライブラリ。
+公式取得元 https://github.com/libusb/libusb/releases/tag/v1.0.27
+上流コミット d52e355daa09f17ce64819122cb067b8a2ee0d4b
+libusb-1.0.27.tar.bz2 SHA-256 ffaa41d741a8a3bee244ac8e54a72ea05bf2879663c098c82fc5757853441575
+AndroidバイナリSHA-256 e844b888b64a6b0165e2009db0cf70ea9111e3809f2615d33caced513eb04c40
+正式版は上流ソースそのままです。交換試験パッチは試験専用です。完全対応ソースとビルド・交換スクリプトはリリースに添えるlibusb-source-kit.zipに収録します。LGPL 2.1第6条の範囲で、利用者は自己使用のための改変と、その改変をデバッグするためのリバースエンジニアリングを行えます。
+
+Android NDK r27c（27.2.12479018）
+Google公式NDKのAndroid ARM64 libc++_shared.soを収録しています。NDKのCRT、ビルトイン、C++ヘッダーとテンプレート由来コードを使用します。libc++abiとlibunwindの由来は共有ランタイムのシンボルでも照合しました。NDKとLLVMのNOTICE、ライセンス原文、旧ライセンス表記は一覧の各項目から確認できます。
+
+LLVM、libc++、libc++abi、libunwind、compiler-rtはLLVM例外付きApache License 2.0と、該当する旧University of Illinois/NCSA・MIT表記を保全しています。
+Kotlin標準ライブラリ2.2.10およびJetBrains Annotations 13.0はApache License 2.0です。版別の著作権表記と適用される通知を同梱しています。
+
+Launcher icon / ランチャーアイコン
+The APK retains the project's independently created app_icon vector.
+APKにはプロジェクトで独自制作した既存のapp_iconを収録しています。

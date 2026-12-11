@@ -1,0 +1,12 @@
+plugins {
+    id 'com.android.application' version '9.0.0' apply false
+}
+
+def dependenciesDir = file(providers.environmentVariable('ASTRO_CAMERA_DEPENDENCIES').get()).canonicalFile
+if (dependenciesDir.toPath().startsWith(projectDir.canonicalFile.toPath())
+        || projectDir.canonicalFile.toPath().startsWith(dependenciesDir.toPath())) {
+    throw new GradleException('ASTRO_CAMERA_DEPENDENCIES must point to a separate directory')
+}
+ext.astroDependenciesDir = dependenciesDir
+ext.astroBuildDir = new File(dependenciesDir, 'build/gradle')
+layout.buildDirectory.set(new File(astroBuildDir, 'root'))

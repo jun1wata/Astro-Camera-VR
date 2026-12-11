@@ -1,0 +1,17 @@
+libusb v1.0.27 — LGPL 2.1 or later
+
+Android ARM64 shared libusb1.0.so, built with NDK r27c (27.2.12479018), API 30.
+Upstream https://github.com/libusb/libusb/releases/tag/v1.0.27
+Commit d52e355daa09f17ce64819122cb067b8a2ee0d4b
+libusb-1.0.27.tar.bz2 SHA-256 ffaa41d741a8a3bee244ac8e54a72ea05bf2879663c098c82fc5757853441575
+Android binary SHA-256 e844b888b64a6b0165e2009db0cf70ea9111e3809f2615d33caced513eb04c40
+The production build uses unmodified upstream source. The replacement probe patch is for the exchange test only. The matching source and scripts are in the companion libusb-source-kit.zip prepared for local use. No public download of this project's package is available. License text and upstream copyright notices are provided here.
+
+libusb v1.0.27 — LGPL 2.1以降
+
+NDK r27c（27.2.12479018）、API 30でビルドしたAndroid ARM64共有ライブラリ。
+公式取得元 https://github.com/libusb/libusb/releases/tag/v1.0.27
+上流コミット d52e355daa09f17ce64819122cb067b8a2ee0d4b
+libusb-1.0.27.tar.bz2 SHA-256 ffaa41d741a8a3bee244ac8e54a72ea05bf2879663c098c82fc5757853441575
+AndroidバイナリSHA-256 e844b888b64a6b0165e2009db0cf70ea9111e3809f2615d33caced513eb04c40
+正式版は上流ソースそのままです。交換試験パッチは試験専用です。完全対応ソースとビルド・交換スクリプトはAPK外のlibusb-source-kit.zipに保全しています。公開配布先は未確定です。

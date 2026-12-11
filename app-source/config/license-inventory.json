@@ -1,0 +1,152 @@
+{
+  "astrocameravr/RIGHTS.txt": {
+    "sha256": "a92070ce32344e301279bf387758b04794c29db1f5bc40067830f14ecf1bd40f",
+    "version": "Stage 2.8.12",
+    "source": "Project-authored explanatory notice",
+    "bytes": 507
+  },
+  "astrocameravr/LICENSE.txt": {
+    "sha256": "faa8a20ed36a9e9855489b1c8d516abd75f1f470e7730721ff6694aa61d90ee6",
+    "version": "Stage 2.8.12",
+    "source": "Project LICENSE; Stage 2.8.11 MIT text with the approved 2026 Junichi Watanabe attribution",
+    "bytes": 1073
+  },
+  "qhyccd/RIGHTS.txt": {
+    "sha256": "1b44cdcf00050a6e2d752e52c5303537883252e898dd217aacb94f0daedac75e",
+    "version": "Stage 2.9.1",
+    "source": "Project-authored explanatory notice",
+    "bytes": 3742
+  },
+  "libusb/COPYING.txt": {
+    "sha256": "5df07007198989c622f5d41de8d703e7bef3d0e79d62e24332ee739a452af62a",
+    "version": "1.0.27",
+    "source": "https://github.com/libusb/libusb/releases/tag/v1.0.27 / libusb-1.0.27.tar.bz2:COPYING",
+    "bytes": 26436
+  },
+  "libusb/COPYRIGHT.txt": {
+    "sha256": "826c6f6e6f5c63d823fc88b3fcfee39616f9d893f10e832d2edd5cbcb260a5ff",
+    "version": "1.0.27",
+    "source": "https://github.com/libusb/libusb/releases/tag/v1.0.27 / Android and libusb source-file headers",
+    "bytes": 6157
+  },
+  "libusb/PROVENANCE.txt": {
+    "sha256": "eaf2f66d2ff13a8dc85949994f9c2e5b037650e575fb8e3b588846caf00d0562",
+    "version": "Stage 2.8.11",
+    "source": "Project-authored explanatory notice",
+    "bytes": 1438
+  },
+  "android-ndk/PROVENANCE.txt": {
+    "sha256": "17dbc14c5f299c021c19f62e5a8573901072e16294499c27c3d57fe31e3dd6b9",
+    "version": "Stage 2.8.11",
+    "source": "Project-authored explanatory notice",
+    "bytes": 941
+  },
+  "android-ndk/NOTICE.txt": {
+    "sha256": "4d5224d1c0b54ffa88b0dc0088191638fdbb7227835095dfb98f7f66b416a323",
+    "version": "27.2.12479018",
+    "source": "Google Android NDK r27c distribution / NOTICE",
+    "bytes": 522923
+  },
+  "android-ndk/NOTICE.toolchain.txt": {
+    "sha256": "cbe3237be53c0a819f8df6aac5358fdee848eee3b6571b4e2ca20767ebd7465e",
+    "version": "27.2.12479018",
+    "source": "Google Android NDK r27c distribution / NOTICE.toolchain",
+    "bytes": 806124
+  },
+  "android-ndk/source.properties.txt": {
+    "sha256": "70f1c5165e6d997b18782a49cff71da7a3caacd0c4cd811da24c43359fb83cf6",
+    "version": "27.2.12479018",
+    "source": "Google Android NDK r27c distribution / source.properties",
+    "bytes": 108
+  },
+  "android-ndk/clang_source_info.md.txt": {
+    "sha256": "5615738fd21dd21cebc4380f1af9f726d2cbfb176d3901a879d571c4b04461a7",
+    "version": "27.2.12479018",
+    "source": "Google Android NDK r27c distribution / clang_source_info.md",
+    "bytes": 16590
+  },
+  "libcxx/LICENSE.txt": {
+    "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+    "version": "3c92011b600bdf70424e2547594dd461fe411a41",
+    "source": "https://github.com/llvm/llvm-project/blob/3c92011b600bdf70424e2547594dd461fe411a41/libcxx/LICENSE.TXT",
+    "bytes": 16703
+  },
+  "libcxxabi/LICENSE.txt": {
+    "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+    "version": "3c92011b600bdf70424e2547594dd461fe411a41",
+    "source": "https://github.com/llvm/llvm-project/blob/3c92011b600bdf70424e2547594dd461fe411a41/libcxxabi/LICENSE.TXT",
+    "bytes": 16706
+  },
+  "libunwind/LICENSE.txt": {
+    "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d",
+    "version": "3c92011b600bdf70424e2547594dd461fe411a41",
+    "source": "https://github.com/llvm/llvm-project/blob/3c92011b600bdf70424e2547594dd461fe411a41/libunwind/LICENSE.TXT",
+    "bytes": 16706
+  },
+  "llvm/LICENSE.txt": {
+    "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+    "version": "3c92011b600bdf70424e2547594dd461fe411a41",
+    "source": "https://github.com/llvm/llvm-project/blob/3c92011b600bdf70424e2547594dd461fe411a41/LICENSE.TXT",
+    "bytes": 15141
+  },
+  "compiler-rt/LICENSE.txt": {
+    "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+    "version": "3c92011b600bdf70424e2547594dd461fe411a41",
+    "source": "https://github.com/llvm/llvm-project/blob/3c92011b600bdf70424e2547594dd461fe411a41/compiler-rt/LICENSE.TXT",
+    "bytes": 16708
+  },
+  "libcxx/CREDITS.txt": {
+    "sha256": "054e099bf5954c8821b880f5751d2fbf221bf43cf7c57ac1c2c5ff6263d6d9c3",
+    "version": "3c92011b600bdf70424e2547594dd461fe411a41",
+    "source": "https://github.com/llvm/llvm-project/blob/3c92011b600bdf70424e2547594dd461fe411a41/libcxx/CREDITS.TXT",
+    "bytes": 4124
+  },
+  "kotlin/LICENSE.txt": {
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "version": "2.2.10",
+    "source": "https://github.com/JetBrains/kotlin/blob/v2.2.10/license/LICENSE.txt",
+    "bytes": 11358
+  },
+  "kotlin/ATTRIBUTION.txt": {
+    "sha256": "31df46ad554afa80a3f0628b29afff934c18c7ca0fdc30ac3b71fd20e9afe106",
+    "version": "2.2.10",
+    "source": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.2.10/kotlin-stdlib-2.2.10-sources.jar (source headers)",
+    "bytes": 993
+  },
+  "jetbrains-annotations/LICENSE.txt": {
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "version": "13.0",
+    "source": "https://www.apache.org/licenses/LICENSE-2.0.txt (annotations 13.0 POM)",
+    "bytes": 11358
+  },
+  "jetbrains-annotations/ATTRIBUTION.txt": {
+    "sha256": "e1d7ce185b14a56a221980cbfe448ce87e390581ad25bcdc5fffc80692cdbaf2",
+    "version": "13.0",
+    "source": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0-sources.jar (source headers)",
+    "bytes": 228
+  },
+  "app-assets/RIGHTS.txt": {
+    "sha256": "55d90021fa949ca45e07a133478417c54c14db12877454823c4cd2cacaf54e6f",
+    "version": "Stage 2.8.11",
+    "source": "Project-authored explanatory notice",
+    "bytes": 302
+  },
+  "THIRD_PARTY_NOTICES.txt": {
+    "sha256": "faf94e8e138b3fcf7a8904898df48db9cb0f406e6a1b9742d888204a0965600f",
+    "version": "Stage 2.9.1",
+    "source": "Project-authored explanatory notice",
+    "bytes": 4040
+  },
+  "THIRD_PARTY_NOTICES_JA.txt": {
+    "sha256": "79d2905fe05c4f98e2e0d9b49d7fd849b6674586dd94a6aef09787175bbff503",
+    "version": "Stage 2.9.1",
+    "source": "Project-authored explanatory notice",
+    "bytes": 4202
+  },
+  "INDEX.txt": {
+    "sha256": "0e9947e34395c395b3f112bb860b7efb9d8e4c3156958876a342f35180f4d252",
+    "bytes": 2626,
+    "version": "Stage 2.8.12",
+    "source": "Project index"
+  }
+}
