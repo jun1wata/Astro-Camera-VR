@@ -8,7 +8,7 @@ plugins {
 def external = rootProject.astroDependenciesDir
 def publicTree = rootProject.projectDir.canonicalFile.toPath()
 def lock = new JsonSlurper().parse(rootProject.file('config/qhy-sdk.json'))
-def release = new JsonSlurper().parse(rootProject.file('config/release.json'))
+def appVersion = new JsonSlurper().parse(rootProject.file('config/release.json'))
 def sdk = new File(external, lock.workDirectory).canonicalFile
 def sha256 = { File file ->
     def sha = MessageDigest.getInstance('SHA-256')
@@ -78,11 +78,11 @@ android {
     ndkVersion = ndkRevision
     ndkPath = selectedNdk.absolutePath
     defaultConfig {
-        applicationId = release.packageName
+        applicationId = appVersion.packageName
         minSdk = 30
         targetSdk = 34
-        versionCode = release.versionCode
-        versionName = release.versionName
+        versionCode = appVersion.versionCode
+        versionName = appVersion.versionName
         resValue 'string', 'release_version', versionName
         resValue 'string', 'diagnostic_sdk_headers', lock.headerVersion
         resValue 'string', 'diagnostic_sdk_hash', lock.entries.find { it.target == 'arm64-v8a/libqhyccd.a' }.sha256
@@ -101,6 +101,14 @@ android {
     }
     buildTypes {
         debug { signingConfig = null }
+        release {
+            debuggable = false
+            jniDebuggable = false
+            minifyEnabled = false
+            shrinkResources = false
+            vcsInfo.include = false
+            signingConfig = null
+        }
     }
     buildFeatures {
         buildConfig = false
