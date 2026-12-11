@@ -1,5 +1,15 @@
 # Astro Camera VR
 
+<a href="https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe"><img src="https://img.shields.io/badge/Download%20Windows%20Installer-0078D4?style=for-the-badge" alt="Download the Windows Installer (.exe)" height="36"></a>
+
+**[Download the Windows Installer (.exe)](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · Free · About 80 KB
+
+1. Download the Installer EXE. This is the only file you need to get started.
+2. Connect Quest to your PC with a USB data cable.
+3. Run the Installer and select **Install**.
+
+On first use, follow the [installation guide](docs/INSTALL_EN.md) to enable Quest Developer Mode and prepare for USB debugging.
+
 [日本語](README_JA.md) · [Operation manual](docs/USER_GUIDE_EN.md) · [Installation guide](docs/INSTALL_EN.md)
 
 ## 1. Overview
@@ -35,7 +45,7 @@ In the Meta Horizon mobile app, open the settings for your configured Quest and 
 
 ## 6. Install with the Windows Installer
 
-Connect Quest to the PC over USB. Download **Astro-Camera-VR-Installer.exe** from Releases and check it against **SHA256SUMS.txt**. Run the Installer and select **Install**. It downloads the APK from GitHub and obtains Google's official Platform-Tools when needed. It verifies the APK hash and signing certificate before installation. Wait for 100% and the completion screen, then select **Finish**. To get the APK without connecting Quest, select **Download APK Only**. [Releases](https://github.com/jun1wata/Astro-Camera-VR/releases) [Installation guide](docs/INSTALL_EN.md)
+Connect Quest to the PC over USB. Download **[Astro-Camera-VR-Installer.exe](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)**. Run the Installer and select **Install**. It downloads the APK from GitHub and obtains Google's official Platform-Tools when needed. It verifies the APK hash and signing certificate before installation. Wait for 100% and the completion screen, then select **Finish**. To get the APK without connecting Quest, select **Download APK Only**. [Installation guide](docs/INSTALL_EN.md)
 
 ## 7. Connect the QHY camera
 
@@ -76,6 +86,8 @@ If the app is missing on Quest, check Developer Mode, the USB data connection, a
 Monitor the Quest battery, heat, and USB power. Stop capture if you notice unusual heat, rapid battery drain, unstable power, or a frozen image. Testing of prolonged continuous operation has been limited. Observe the Sun only with a safe optical setup designed for solar observation and an appropriate solar filter secured in front of the optics. Viewing the image through Quest does not remove the need to verify the safety of the optics. [Known limitations](docs/LIMITATIONS_EN.md) [NASA solar safety](https://science.nasa.gov/eclipses/safety/)
 
 ## 15. Source and builds
+
+On GitHub, **Code → Download ZIP** downloads the source code. Use the Installer EXE to install the app.
 
 The Android source is in app-source/. The Windows Installer is in gui/, installer/, scripts/, and verification/. Normal installation uses the finished APK and requires no development environment. [Developer build instructions](docs/BUILD_EN.md)
 

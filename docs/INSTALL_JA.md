@@ -10,7 +10,15 @@ Windows 11 x64、インターネット接続、USBデータ通信ケーブル、
 
 ## 2. Windows Installerを取得する
 
-GitHub のリリースから **Astro-Camera-VR-Installer.exe** と **SHA256SUMS.txt** を取得します。EXEのSHA-256を一覧の同名ファイルと照合します。手持ちのファイル照合ツールを使えます。Windows PowerShellで確認する場合の例は **Get-FileHash -Algorithm SHA256 -LiteralPath .\Astro-Camera-VR-Installer.exe** です。通常のInstaller操作はGUIで行います。
+**[Windows Installerをダウンロード（.exe）](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · 無料 · 約80 KB
+
+通常の導入で取得するファイルは **Astro-Camera-VR-Installer.exe** だけです。GitHubの **Code → Download ZIP** で取得できるのはソースコードです。アプリの導入にはInstallerのEXEを使います。
+
+**手動での照合は任意です。** 照合する場合は [SHA256SUMS.txt](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/SHA256SUMS.txt) を取得し、一覧のEXEのSHA-256を次のPowerShellコマンドの結果と比較します。Installerが取得するAPKは自動で検証されます。
+
+~~~powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\Astro-Camera-VR-Installer.exe
+~~~
 
 WindowsのEXEにはAuthenticode署名がありません。SmartScreen等の警告が表示される場合は取得元とチェックサムを照合し、警告・隔離の内容を記録してください。セキュリティ機能は有効のまま使います。Android APKには別個の正式署名があります。 [Releases](https://github.com/jun1wata/Astro-Camera-VR/releases) [Microsoft SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
 

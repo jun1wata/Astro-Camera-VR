@@ -1,5 +1,15 @@
 # Astro Camera VR
 
+<a href="https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe"><img src="https://img.shields.io/badge/Windows%20Installer%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-0078D4?style=for-the-badge" alt="Windows Installerをダウンロード（.exe）" height="36"></a>
+
+**[Windows Installerをダウンロード（.exe）](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · 無料 · 約80 KB
+
+1. InstallerのEXEをダウンロードします。最初に取得するファイルはこの1本です。
+2. QuestとPCをUSBデータケーブルでつなぎます。
+3. Installerを起動して **インストール** を選びます。
+
+初回は[インストール説明書](docs/INSTALL_JA.md)に沿って、Questの開発者モードとUSBデバッグを準備してください。
+
 [English](README.md) · [操作マニュアル](docs/USER_GUIDE_JA.md) · [インストール説明書](docs/INSTALL_JA.md)
 
 ## 1. 概要
@@ -35,7 +45,7 @@ Meta Horizonモバイルアプリで設定済みのQuestの設定で、開発者
 
 ## 6. Windows Installerによるインストール
 
-先ず、QuestとPCをUSB接続します。Releasesから **Astro-Camera-VR-Installer.exe** を取得し、**SHA256SUMS.txt** と照合します。起動して **インストール** を選びます。Installerが動作すると、GitHubからAPKを取得し、必要に応じてGoogle公式Platform-Toolsを取得します。APKのハッシュと署名証明書を検証して導入します。100%と完了画面を確認し **終了** を押します。Questを接続せず取得だけ行う場合は **APKのダウンロードのみ** を選びます。 [Releases](https://github.com/jun1wata/Astro-Camera-VR/releases) [インストール説明書](docs/INSTALL_JA.md)
+先ず、QuestとPCをUSB接続します。**[Astro-Camera-VR-Installer.exe](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** を取得します。起動して **インストール** を選びます。Installerが動作すると、GitHubからAPKを取得し、必要に応じてGoogle公式Platform-Toolsを取得します。APKのハッシュと署名証明書を検証して導入します。100%と完了画面を確認し **終了** を押します。Questを接続せず取得だけ行う場合は **APKのダウンロードのみ** を選びます。 [インストール説明書](docs/INSTALL_JA.md)
 
 ## 7. QHYカメラの接続
 
@@ -74,6 +84,8 @@ Questに、アプリが表示されない場合は開発者モード、USBデー
 Questのバッテリー、発熱、USB給電に注意してください。異常発熱、急な電池低下、給電不安定、画像停止が起きたら撮像を中止します。長時間の連続動作は確認範囲に限りがあります。太陽観測には安全な専用光学系と、光学系の前面に固定した適切な太陽観測用フィルターを使用してください。Questで画像を見る方式でも光学系の安全確認は必要です。 [既知の制限](docs/LIMITATIONS_JA.md) [NASAの太陽観測安全情報](https://science.nasa.gov/eclipses/safety/)
 
 ## 15. ソースコードとビルド方法
+
+GitHubの **Code → Download ZIP** で取得できるのはソースコードです。アプリの導入にはInstallerのEXEを使います。
 
 Androidソースはapp-source/、Windows Installerはgui/、installer/、scripts/、verification/にあります。通常導入では完成APKを使うため開発環境は不要です。 [開発者向けビルド手順](docs/BUILD_JA.md)
 

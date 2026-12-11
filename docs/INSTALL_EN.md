@@ -10,7 +10,15 @@ The Installer downloads the finished, signed APK and fetches Google’s official
 
 ## 2. Download the Windows Installer
 
-Download **Astro-Camera-VR-Installer.exe** and **SHA256SUMS.txt** from GitHub Releases. Compare the EXE’s SHA-256 with the entry for that exact filename. You can use any file checksum utility you already have. For example, in Windows PowerShell run **Get-FileHash -Algorithm SHA256 -LiteralPath .\\Astro-Camera-VR-Installer.exe**. Normal Installer operation uses the graphical interface.
+**[Download the Windows Installer (.exe)](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · Free · About 80 KB
+
+For a normal installation, all you need to download is **Astro-Camera-VR-Installer.exe**. On GitHub, **Code → Download ZIP** downloads the source code. Use the Installer EXE to install the app.
+
+**Optional manual check**. You can download [SHA256SUMS.txt](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/SHA256SUMS.txt) and compare the listed SHA-256 for the EXE with the output of the following PowerShell command. The Installer automatically verifies the APK it downloads.
+
+~~~powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\Astro-Camera-VR-Installer.exe
+~~~
 
 The Windows EXE has no Authenticode signature. If SmartScreen or another security tool issues a warning, verify the source and checksum and note the warning or quarantine details. Keep security protections enabled. The Android APK has its own official signature. [Releases](https://github.com/jun1wata/Astro-Camera-VR/releases) [Microsoft SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
 
