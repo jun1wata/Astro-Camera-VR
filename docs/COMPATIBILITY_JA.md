@@ -21,9 +21,9 @@
 
 | Quest | Windows Installerによる導入 | アプリ実機動作 | 確認範囲 |
 |---|---|---|---|
-| Meta Quest 2 | 確認済み | 確認済み | 利用者による確認 |
+| Meta Quest 2 | 確認済み | 確認済み | QHY5III585Cとの撮像も実機確認済み |
 | Meta Quest 3 | 確認済み | 確認済み | QHY5III585Cとの撮像も実機確認済み |
-| Meta Quest 3S | 確認済み | 確認済み | 利用者による確認 |
+| Meta Quest 3S | 確認済み | 確認済み | QHY5III585Cとの撮像も実機確認済み |
 | Meta Quest Pro・その他 | 実機未確認 | 実機未確認 | ― |
 
 Quest 2とQuest 3SのFPS、CPU負荷、メモリ使用量、長時間撮像、RAW16保存などの機能別結果は未確認です。QHYカメラの確認済み組み合わせは上の表を参照してください。
