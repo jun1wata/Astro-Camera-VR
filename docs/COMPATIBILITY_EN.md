@@ -21,9 +21,9 @@ The non-baseline trial path compares the measured SDK version to 24.11.20.16, wh
 
 | Headset | Installed using the Windows Installer | App operation on hardware | Scope |
 |---|---|---|---|
-| Meta Quest 2 | Verified | Verified | User confirmed |
+| Meta Quest 2 | Verified | Verified | Capture with QHY5III585C also verified on hardware |
 | Meta Quest 3 | Verified | Verified | Capture with QHY5III585C also verified on hardware |
-| Meta Quest 3S | Verified | Verified | User confirmed |
+| Meta Quest 3S | Verified | Verified | Capture with QHY5III585C also verified on hardware |
 | Meta Quest Pro and other headsets | Unverified | Unverified | — |
 
 For Quest 2 and Quest 3S, feature-specific results such as FPS, CPU load, memory usage, extended capture, and RAW16 saving remain unverified. See the camera table above for the hardware-verified camera pairing.
