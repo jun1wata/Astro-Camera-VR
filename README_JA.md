@@ -4,9 +4,11 @@
 
 **[Windows Installerをダウンロード（.exe）](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · 無料 · 約87 KB
 
-1. InstallerのEXEをダウンロードします。最初に取得するファイルはこの1本です。
+1. InstallerのEXEをPCにダウンロードします。取得するファイルはこの1本だけです。
 2. QuestとPCをUSBデータケーブルでつなぎます。
-3. Installerを起動して **インストール** を選びます。
+3. Installerを起動すると、PC保護の警告が出ますが、詳細情報ボタンを押し、実行ボタンを表示させて、押します。
+4. インストーラーの画面が出たら、 **インストール** を選びます。
+5. インストールが完了すると、PCの画面に従って､quest画面で、USB接続とアプリの実行を許可などを行うと、Astro Camera VR の画面が、QuestのVR空間に現れます。
 
 初回は[インストール説明書](docs/INSTALL_JA.md)に沿って、Questの開発者モードとUSBデバッグを準備してください。
 
