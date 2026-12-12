@@ -31,7 +31,7 @@ Astro Camera VRは、USB接続したQHYCCD製天体撮影カメラの画像を V
 
 ## 3. 対応機器・動作環境
 
-実機確認済みカメラは **Meta Quest 2, 3, 3s ＋ QHY5III585C** のみです。QHY SDKの機種対応状況から接続できる機種は対応表を参照してください。 [対応機種一覧](docs/COMPATIBILITY_JA.md)　インストーラーは、 **Windows 11 x64** で動作確認しています。Meta Quest2、Quest3/3sで動作確認しています。
+実機確認済み機材は、 **Meta Quest 2, 3, 3s ＋ QHY5III585C** のみです。QHY SDKの機種対応状況から接続できる機種は対応表を参照してください。 [対応機種一覧](docs/COMPATIBILITY_JA.md)　インストーラーは、 **Windows 11 x64** で動作確認しています。Meta Quest2、Quest3/3sで動作確認しています。
 
 ## 4. 必要な機材
 
