@@ -31,7 +31,7 @@ Astro Camera VR displays images from a USB QHYCCD astronomy camera on a large vi
 
 ## 3. Supported devices and requirements
 
-**Meta Quest 3 with QHY5III585C** is the only camera and headset combination verified in hardware. See the table for camera connection support based on the QHY SDK. The Windows Installer was tested on **Windows 11 x64**. Windows Installer installation and application operation were verified on **Meta Quest 2, Meta Quest 3, and Meta Quest 3S**. [Compatibility table](docs/COMPATIBILITY_EN.md)
+**Meta Quest 2, 3, 3s with QHY5III585C** is the only camera and headset combination verified in hardware. See the table for camera connection support based on the QHY SDK. The Windows Installer was tested on **Windows 11 x64**. Windows Installer installation and application operation were verified on **Meta Quest 2, Meta Quest 3, and Meta Quest 3S**. [Compatibility table](docs/COMPATIBILITY_EN.md)
 
 ## 4. Equipment
 
