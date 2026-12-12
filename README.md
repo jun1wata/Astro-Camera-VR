@@ -55,7 +55,7 @@ After installation, disconnect the USB cable between the PC and Quest. Connect t
 
 ## 8. Basic operation
 
-Select **Connect** and wait for the LIVE image. Use **Select ROI** to change the capture region, or choose **Mono** or **Color** for the display. Select **Disconnect** before removing the camera. [Operation manual](docs/USER_GUIDE_EN.md)
+Press Connect on the app screen and wait for the live image to appear. You can switch between ROI, Monochrome, and Color modes. Camera and display settings can be adjusted in real time using the control panel on the right. When you finish observing, press Disconnect before unplugging the camera. [Operation manual](docs/USER_GUIDE_EN.md)
 
 **Use the trigger on the right controller to place the blue crosshair on the LIVE image. Move the thumbstick up to zoom in or down to zoom out around the crosshair.**
 
