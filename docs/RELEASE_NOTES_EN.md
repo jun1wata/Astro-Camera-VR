@@ -2,7 +2,9 @@
 
 [日本語](RELEASE_NOTES_JA.md)
 
-Release tag **v0.2.9.2**. Astro Camera VR **0.2.9.2** (versionCode **39**, arm64-v8a), lightweight Windows Installer **1.0.7.3**.
+Release tag **v0.2.9.2**. Astro Camera VR **0.2.9.2** (versionCode **39**, arm64-v8a), lightweight Windows Installer **1.0.7.4**.
+
+Windows Installer 1.0.7.4 improves automatic ADB server startup and Quest connection handling when the ADB server is not running. The Astro Camera VR 0.2.9.2 application remains unchanged.
 
 - The production APK uses the non-debuggable release build. The same-signer update from 0.2.9.1 and device checks are part of prerelease testing.
 - USB camera live preview on Quest, without a Windows PC during capture. Adjust exposure and camera controls in RAW8 LIVE, save RAW + PNG in 8-bit or 16-bit when enabled, review saved captures, and export diagnostics.

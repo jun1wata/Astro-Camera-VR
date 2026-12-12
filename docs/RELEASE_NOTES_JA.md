@@ -2,7 +2,9 @@
 
 [English](RELEASE_NOTES_EN.md)
 
-リリースタグ **v0.2.9.2**。Astro Camera VR **0.2.9.2**（versionCode **39**、arm64-v8a）、Windows軽量Installer **1.0.7.3**。
+リリースタグ **v0.2.9.2**。Astro Camera VR **0.2.9.2**（versionCode **39**、arm64-v8a）、Windows軽量Installer **1.0.7.4**。
+
+Windows Installer 1.0.7.4では、ADBサーバーが起動していない環境での自動起動およびQuest接続処理を改善しました。アプリ本体0.2.9.2に変更はありません。
 
 - 製品版はデバッグ無効のreleaseビルドです。0.2.9.1からの同一正式署名アップデートと実機確認は公開前の試験項目です。
 - QuestにUSBカメラをつなぎ、観測中はWindows PCなしでLIVE表示。RAW8 LIVE、露出等の調整、対応時の8／16ビットRAW＋PNG保存、保存画像の閲覧、診断レポート出力が可能です。

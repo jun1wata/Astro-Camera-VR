@@ -37,6 +37,7 @@ namespace AstroInstaller
                 foreach (var language in new[] { "ja", "en" })
                 {
                     CheckForm(language);
+                    CheckAuthorizationCancellation(language);
                     CheckDownloadForm(language);
                 }
                 return 0;
@@ -87,17 +88,19 @@ namespace AstroInstaller
                 var progress = (ProgressBar)field.GetValue(form);
                 var start = typeof(InstallerForm).GetMethod("Start", BindingFlags.NonPublic | BindingFlags.Instance);
                 var countdown = Stopwatch.StartNew();
-                bool saw95 = false, sawDialog = false, finished = false;
+                bool saw95 = false, sawAuthorization = false, sawDialog = false, finished = false;
+                var phase = (Label)typeof(InstallerForm).GetField("phaseValue", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(form);
                 Exception problem = null;
                 form.FormClosed += (sender, args) => { finished = true; };
                 form.Shown += (sender, args) => form.BeginInvoke(new Action(async () =>
                 {
-                    try { await (Task)start.Invoke(form, new object[] { "all" }); }
+                    try { await (Task)start.Invoke(form, new object[] { "update-all" }); }
                     catch (Exception ex) { problem = ex; form.Close(); }
                 }));
                 poll.Tick += (sender, args) =>
                 {
                     if (progress.Value == 95) saw95 = true;
+                    if (progress.Value == 92 && phase.Text.Contains(language == "ja" ? "USBデバッグ" : "USB debugging")) sawAuthorization = true;
                     var dialogTitle = language == "ja" ? "インストールが完了しました" : "Installation complete";
                     var dialog = Application.OpenForms.Cast<Form>().FirstOrDefault(f => f.Text == dialogTitle);
                     if (dialog != null)
@@ -105,7 +108,7 @@ namespace AstroInstaller
                         var texts = dialog.Controls.OfType<Label>().Select(t => t.Text).ToArray();
                         bool usb = texts.Any(t => language == "ja" ? t.Contains("USBケーブルを取り外し") : t.Contains("Disconnect the USB cable"));
                         bool camera = texts.Any(t => language == "ja" ? t.Contains("QHYカメラをQuest") : t.Contains("Connect your QHY camera"));
-                        if (!saw95 || progress.Value != 100 || !usb || !camera || !test.IsListening)
+                        if (!sawAuthorization || !saw95 || progress.Value != 100 || !usb || !camera || !test.IsListening)
                             problem = new InvalidOperationException("Completion form content or progress did not match: " + language);
                         sawDialog = true;
                         using (var bitmap = new Bitmap(dialog.Width, dialog.Height))
@@ -130,6 +133,51 @@ namespace AstroInstaller
                 if (problem != null) throw problem;
                 if (!finished || !sawDialog) throw new InvalidOperationException("Finish did not close the form.");
                 Console.WriteLine("PASS UI {0}: 95 to 100; USB and QHY directions; Finish; private ADB remained alive", language);
+            }
+        }
+
+        private static void CheckAuthorizationCancellation(string language)
+        {
+            using (var test = new TestRun("form-cancel-" + language))
+            using (var form = new InstallerForm(test.Engine, language))
+            using (var poll = new Timer { Interval = 25 })
+            {
+                var start = typeof(InstallerForm).GetMethod("Start", BindingFlags.NonPublic | BindingFlags.Instance);
+                var phase = (Label)typeof(InstallerForm).GetField("phaseValue", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(form);
+                var cancel = (Button)typeof(InstallerForm).GetField("cancel", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(form);
+                var clock = Stopwatch.StartNew();
+                Exception problem = null;
+                bool clicked = false;
+                form.Shown += (sender, args) => form.BeginInvoke(new Action(async () =>
+                {
+                    try
+                    {
+                        await (Task)start.Invoke(form, new object[] { "update-all" });
+                        if (!clicked || !test.Engine.Cancelled || test.IsListening)
+                            problem = new InvalidOperationException("USB authorization cancellation attempted to proceed: " + language);
+                    }
+                    catch (Exception ex) { problem = ex; }
+                    finally { form.Close(); }
+                }));
+                poll.Tick += (sender, args) =>
+                {
+                    if (!clicked && cancel.Enabled && phase.Text.Contains(language == "ja" ? "USBデバッグ" : "USB debugging"))
+                    {
+                        clicked = true;
+                        cancel.PerformClick();
+                    }
+                    if (clock.Elapsed.TotalSeconds > 8)
+                    {
+                        problem = new InvalidOperationException("USB authorization cancellation timed out: " + language);
+                        test.Engine.Cancel();
+                        form.Close();
+                        Application.ExitThread();
+                    }
+                };
+                poll.Start();
+                Application.Run(form);
+                if (problem != null) throw problem;
+                Console.WriteLine("PASS UI {0}: cancel during USB authorization before device write", language);
             }
         }
 
@@ -187,7 +235,7 @@ namespace AstroInstaller
                     // The real form supplies no fixture options; pin them in a private script copy.
                     string source = File.ReadAllText(fixture)
                         .Replace("[string]$Adb, [int]$Port", "[string]$Adb = '" + exe.Replace("'", "''") + "', [int]$Port = " + port);
-                    File.WriteAllText(entry, source);
+                    File.WriteAllText(entry, source, new System.Text.UTF8Encoding(true));
                 }
                 else File.Copy(fixture, entry);
                 Engine = new Engine(entry, directory);

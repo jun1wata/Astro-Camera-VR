@@ -196,7 +196,7 @@ namespace AstroInstaller
             ja = code == "ja";
             SetLanguageButton(japanese, ja);
             SetLanguageButton(english, !ja);
-            sidebarHint.Text = "WINDOWS  •  1.0.7.3";
+            sidebarHint.Text = "WINDOWS  •  1.0.7.4";
             sidebarTitle.Text = L("サポート", "Support");
             openLogs.Text = L("ログフォルダーを開く", "Open log folder");
             title.Text = L("Quest にインストール", "Install on Quest");
@@ -330,7 +330,7 @@ namespace AstroInstaller
                     }
                     if (exit != 0 && verifiedApk && installation && errorCode != "ADB_UPDATE_MISSING" &&
                         errorCode != "HASH_MISMATCH")
-                        lastAction = "install";
+                        lastAction = command == "update-all" ? "update-all" : "install";
                     phaseValue.Text = result;
                 }
                 else if (exit != 0)
@@ -376,6 +376,9 @@ namespace AstroInstaller
                 case "replace": return L("アプリの入れ替え確認を待機中", "Waiting for replacement approval");
                 case "release": return L("正式配布版を確認中", "Checking the official release");
                 case "download": return L("APKをダウンロード中", "Downloading the APK");
+                case "adb-start": return L("ADBサーバーを起動しています", "Starting the ADB server");
+                case "adb-ready": return L("ADBサーバーの応答を確認しています", "Waiting for the ADB server");
+                case "usb-authorization": return L("QuestでUSBデバッグを許可してください", "Allow USB debugging on your Quest");
                 case "adb": return L("Questの接続ツールを準備中", "Preparing Quest connection tools");
                 case "verify": return L("署名と APK の内容を検証中", "Verifying the signature and APK");
                 case "install": return L("Quest へ導入・確認中", "Installing and checking on Quest");
@@ -408,6 +411,10 @@ namespace AstroInstaller
                 case "ADB_OFFLINE": questValue.Text = L("Quest がオフライン", "Quest is offline"); break;
                 case "ADB_MULTIPLE": questValue.Text = L("複数の Quest を検出", "Multiple Quest headsets detected"); break;
                 case "ADB_NO_QUEST": questValue.Text = L("Quest は未接続", "No Quest connected"); break;
+                case "ADB_START":
+                case "ADB_PORT_CONFLICT":
+                case "ADB_VERSION_CONFLICT":
+                case "ADB_DEVICES":
                 case "ADB_SERVER": questValue.Text = L("接続を確認できません", "Could not check the connection"); break;
                 default: questValue.Text = L("接続状態は未確認", "Connection not checked"); break;
             }
@@ -430,7 +437,12 @@ namespace AstroInstaller
                 case "ADB_STORAGE_LOW": return L("Questの空き容量が不足しています。空き容量を増やしてから「再試行」を押してください。", "Free space on your Quest, then select Retry.");
                 case "ADB_STORAGE":
                 case "ADB_TARGET_CHANGED":
-                case "ADB_SERVER": return L("Questの状態を確認できませんでした。USB接続と許可を確認し、「再試行」を押してください。", "Check the Quest USB connection and approval, then select Retry.");
+                    return L("Questの状態を確認できませんでした。USB接続と許可を確認し、「再試行」を押してください。", "Check the Quest USB connection and approval, then select Retry.");
+                case "ADB_START": return L("接続ツールを起動できません。Windowsのセキュリティ通知とログを確認し、再試行してください。", "The connection tool could not start. Check Windows security notifications and the log, then retry.");
+                case "ADB_SERVER": return L("接続サービスが応答していません。ほかのQuest接続作業の完了を待ってから再試行してください。", "The connection service did not respond. Finish any other Quest connection tasks, then retry.");
+                case "ADB_DEVICES": return L("接続端末の一覧を取得できません。USB接続を確認して再試行してください。", "Could not list devices. Check the USB connection and retry.");
+                case "ADB_PORT_CONFLICT": return L("別のアプリが接続用ポート5037を使用しています。そのアプリの作業を終えて再試行してください。", "Another application is using port 5037. Finish its work before retrying.");
+                case "ADB_VERSION_CONFLICT": return L("互換性のない接続サービスが実行中です。そのサービスを使用中のアプリを終了してから再試行してください。", "An incompatible connection service is running. Close the application that is using it before retrying.");
                 case "ADB_REPLACE_SCOPE": return L("所有者のアプリとして安全に入れ替えできませんでした。Questのアカウントとアプリの状態を確認してください。", "Check the Quest accounts and app ownership before trying replacement again.");
                 case "ADB_DOWNGRADE": return L("Questには新しい版が入っています。現在のアプリを使用するか、新しいインストーラーを使用してください。", "Your Quest already has a newer version. Keep it or use a newer installer.");
                 case "ADB_REMOVE": return L("以前のアプリの削除結果を確認できませんでした。Questを接続したまま「再試行」を押してください。", "Removal could not be confirmed. Keep the Quest connected and select Retry.");

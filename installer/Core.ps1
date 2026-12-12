@@ -51,8 +51,14 @@ function Protect-LogText([string] $Line) {
     $Line
 }
 
-function Write-RunLog([string] $Line) {
+function Write-RunLog([string] $Line, [string] $VerifiedReleaseVersion, [string] $VerifiedInstallerVersion) {
     $safe = Protect-LogText $Line
+    if ($VerifiedInstallerVersion -cmatch '^\d{1,4}(\.\d{1,4}){2,3}$') {
+        $safe = $safe.Replace('{installer-version}', $VerifiedInstallerVersion)
+    }
+    if ($VerifiedReleaseVersion -cmatch '^0\.(\d{1,5}\.\d{1,5}\.\d{1,5})-stage\1$') {
+        $safe = $safe.Replace('{release-version}', $VerifiedReleaseVersion)
+    }
     if ($script:LogFile) {
         [IO.File]::AppendAllText($script:LogFile, "$(Get-Date -Format o) $safe`r`n", (New-Object Text.UTF8Encoding))
     }
@@ -64,23 +70,6 @@ function Write-InstallerEvent($Event) {
     if ($script:GuiMode) {
         [Console]::Out.WriteLine('@@ASTRO@@' + ($Event | ConvertTo-Json -Depth 8 -Compress))
     }
-}
-
-function Invoke-Tool([string] $Path, [string[]] $Arguments, [string] $Failure, [switch] $Quiet) {
-    if (!(Test-Path -LiteralPath $Path -PathType Leaf)) { Stop-Installer $Failure 'Required executable is missing.' }
-    $previousPreference = $ErrorActionPreference
-    try {
-        $ErrorActionPreference = 'Continue'
-        # Native stderr is a record in Windows PowerShell even when the exit status is zero.
-        $lines = @(& $Path @Arguments 2>&1 | ForEach-Object {
-            $line = $_.ToString()
-            if (!$Quiet) { Write-RunLog $line }
-            $line
-        })
-        $status = $LASTEXITCODE
-    } finally { $ErrorActionPreference = $previousPreference }
-    if ($status -ne 0) { Stop-Installer $Failure "Tool exited with code $status." }
-    $lines
 }
 
 function Assert-SafeZipName([string] $Name) {

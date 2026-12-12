@@ -27,16 +27,19 @@ function ExpectError([string] $Code,[scriptblock] $Action) {
     }
     throw "Expected $Code"
 }
+$officialPin=$script:Trust.certificateSha256
+$script:Trust.certificateSha256=''
 ExpectError RELEASE_TRUST_PENDING { Confirm-ReleaseTrust }
+$script:Trust.certificateSha256=$officialPin
 $real = [AstroRelease.Apk]::Verify($ApkPath)
-$script:Trust.certificateSha256=$real.Certificate
-$tag='v0.2.9.1'
-$file='Astro-Camera-VR_v0.2.9.1.apk'
-$approved = [pscustomobject]@{ schema=1; packageName=$script:Trust.packageName; versionName='0.2.9.1-stage2.9.1'
-    versionCode=38; file=$file; bytes=(Get-Item -LiteralPath $ApkPath).Length; sha256=(Get-Sha256 $ApkPath)
+if ($real.Certificate -cne $officialPin) { throw 'APK is missing the formal certificate' }
+$tag='v'+$real.VersionName.Split('-')[0]
+$file="Astro-Camera-VR_$tag.apk"
+$approved = [pscustomobject]@{ schema=1; packageName=$script:Trust.packageName; versionName=$real.VersionName
+    versionCode=$real.VersionCode; file=$file; bytes=(Get-Item -LiteralPath $ApkPath).Length; sha256=(Get-Sha256 $ApkPath)
     certificateSha256=$real.Certificate; minimumInstaller='1.0.7'; androidAbi='arm64-v8a'; tag=$tag }
 $checked = Confirm-ReleaseApk $approved $ApkPath
-if ($checked.VersionCode -ne 38) { throw 'Unexpected manifest version' }
+if ($checked.VersionCode -ne $real.VersionCode) { throw 'Unexpected manifest version' }
 'PASS signed APK integrity, fingerprint pin, version and package.'
 $invalid = Join-Path $script:Root 'mock/tampered.apk'
 [byte[]]$copy = [IO.File]::ReadAllBytes($ApkPath)
@@ -51,7 +54,7 @@ $wrong.sha256 = Get-Sha256 $OtherApk
 $wrong.bytes = (Get-Item -LiteralPath $OtherApk).Length
 ExpectError APK_CERTIFICATE { Confirm-ReleaseApk $wrong $OtherApk }
 $wrong = $approved.PSObject.Copy()
-$wrong.versionCode=39
+$wrong.versionCode=$real.VersionCode+1
 ExpectError APK_VERSION { Confirm-ReleaseApk $wrong $ApkPath }
 $wrong.versionCode=37
 ExpectError RELEASE_METADATA { Confirm-ReleaseApk $wrong $ApkPath }
@@ -109,6 +112,7 @@ $script:versionMode='new'
 $script:cancelReplace=$false
 $script:installedAfter=$false
 $script:replaceApproved=$false
+function Initialize-LocalAdbServer {}
 function Get-QuestTarget { [pscustomobject]@{ Serial='mock'; TransportId='1'; Model='Quest 3' } }
 function Confirm-QuestInstallReadiness {}
 function Confirm-SingleUserReplacement {}
@@ -126,11 +130,11 @@ function Invoke-QuestAdb($Tools,$Quest,[string[]]$Arguments,$Failure) {
 }
 function Get-InstalledAstroApp($Tools,$Quest,[switch]$CompareSignature) {
     if ($script:installedAfter -or $script:versionMode -eq 'current') {
-        return [pscustomobject]@{ VersionCode=38; VersionName=$approved.versionName; Certificate=$approved.certificateSha256 }
+        return [pscustomobject]@{ VersionCode=$approved.versionCode; VersionName=$approved.versionName; Certificate=$approved.certificateSha256 }
     }
     if ($script:versionMode -eq 'new') { return $null }
     $cert = if ($script:versionMode -eq 'other') { 'f'*64 } else { $approved.certificateSha256 }
-    $code = if ($script:versionMode -eq 'newer') { 39 } else { 37 }
+    $code = if ($script:versionMode -eq 'newer') { $approved.versionCode+1 } else { $approved.versionCode-1 }
     [pscustomobject]@{ VersionCode=$code; VersionName='0.2.9.0-stage2.9.0'; Certificate=$cert; ApkPath='/data/app/mock/base.apk' }
 }
 function StartScenario($Mode,$Verb) {

@@ -10,7 +10,7 @@ The Installer downloads the finished, signed APK and fetches Google’s official
 
 ## 2. Download the Windows Installer
 
-**[Download the Windows Installer (.exe)](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · Free · About 80 KB
+**[Download the Windows Installer (.exe)](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · Free · About 87 KB
 
 For a normal installation, all you need to download is **Astro-Camera-VR-Installer.exe**. On GitHub, **Code → Download ZIP** downloads the source code. Use the Installer EXE to install the app.
 

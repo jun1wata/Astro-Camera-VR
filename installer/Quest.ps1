@@ -14,12 +14,12 @@ function Convert-AdbDeviceLines([string[]] $Lines) {
 
 function Invoke-QuestAdb($Tools, $Quest, [string[]] $Arguments, [string] $Failure) {
     $target = if ($Quest.TransportId) { @('-t', $Quest.TransportId) } else { @('-s', $Quest.Serial) }
-    Invoke-Tool $Tools.Adb (@($target) + $Arguments) $Failure -Quiet
+    $timeout = if ($Arguments[0] -in @('pull','install')) { 180000 } else { 10000 }
+    Invoke-VerifiedAdb $Tools (@($target) + $Arguments) $Failure $timeout
 }
 
 function Get-QuestTarget($Tools, [switch] $AllowNone, [switch] $ProbeOnly) {
-    Confirm-LocalAdbServerVersion
-    $lines = Invoke-Tool $Tools.Adb @('devices', '-l') 'ADB_SERVER' -Quiet
+    $lines = Invoke-VerifiedAdb $Tools @('devices', '-l') 'ADB_DEVICES' 5000
     $visible = @(Convert-AdbDeviceLines $lines | Where-Object {
         !$_.Emulator -and !$_.Wireless
     })
@@ -129,7 +129,7 @@ function Request-QuestReplacement($Quest, $Installed) {
         $answer = Read-Host 'Replacing Astro Camera VR can delete settings, saved images and other app data. Type REPLACE to continue'
     }
     if ($answer -cne 'REPLACE') { Stop-Installer INSTALL_CANCELLED 'Replacement was cancelled; the existing app was kept.' }
-    Write-RunLog "Replacement authorized for $($Quest.Model), installed version $($Installed.VersionCode)."
+    Write-RunLog "Replacement authorized for $($Quest.Model), installed version code $($Installed.VersionCode)."
 }
 
 function Start-QuestInstallWrite {
@@ -146,6 +146,7 @@ function Install-QuestApp {
     $tools = Get-ToolPaths
     $apk = Get-VerifiedApk
     Write-InstallerEvent @{ type = 'apk'; path = $apk.Path; sha256 = $apk.Sha256; version = $apk.VersionName }
+    Initialize-LocalAdbServer $tools
     Write-InstallerEvent @{ type = 'phase'; phase = 'quest'; percent = 92 }
     $quest = if ($script:GuiMode) { Wait-GuiQuest $tools } else { Get-QuestTarget $tools }
     if (!$quest.TransportId) { Stop-Installer ADB_TARGET_CHANGED 'The Quest connection could not be pinned. Reconnect and retry.' }
@@ -211,6 +212,7 @@ function Get-QuestConnectionStatus {
         return
     }
     try {
+        Initialize-LocalAdbServer $tools -QuietPhase
         $quest = Get-QuestTarget $tools -AllowNone -ProbeOnly
         $state = if ($quest) { 'ready' } else { 'ADB_NO_QUEST' }
         $installed = if ($quest) { Get-InstalledAstroApp $tools $quest }
@@ -225,7 +227,8 @@ function Get-QuestConnectionStatus {
 }
 
 function Wait-GuiQuest($tools) {
-    $until = [DateTime]::UtcNow.AddSeconds(90)
+    $wait = [Diagnostics.Stopwatch]::StartNew()
+    $previousState = ''
     do {
         try {
             $quest = Get-QuestTarget $tools
@@ -233,9 +236,16 @@ function Wait-GuiQuest($tools) {
             return $quest
         } catch {
             $state = [regex]::Match($_.Exception.Message, '^\[([A-Z_]+)\]').Groups[1].Value
-            if ($state -notin @('ADB_NO_QUEST','ADB_UNAUTHORIZED','ADB_OFFLINE') -or [DateTime]::UtcNow -ge $until) { throw }
-            Write-InstallerEvent @{ type = 'quest'; state = $state }
-            Start-Sleep -Seconds 2
+            if ($state -notin @('ADB_NO_QUEST','ADB_UNAUTHORIZED','ADB_OFFLINE','ADB_MODEL') -or $wait.ElapsedMilliseconds -ge 90000) { throw }
+            if ($state -ne $previousState) {
+                Write-RunLog "Quest wait state=$state; elapsedMs=$($wait.ElapsedMilliseconds)"
+                $displayState = if ($state -eq 'ADB_MODEL') { 'ADB_NO_QUEST' } else { $state }
+                Write-InstallerEvent @{ type = 'quest'; state = $displayState }
+                $phase = if ($state -eq 'ADB_UNAUTHORIZED') { 'usb-authorization' } else { 'quest' }
+                Write-InstallerEvent @{ type = 'phase'; phase = $phase; percent = 92 }
+                $previousState = $state
+            }
+            Start-Sleep -Milliseconds ([Math]::Min(2000, [Math]::Max(0, 90000 - $wait.ElapsedMilliseconds)))
         }
     } while ($true)
 }

@@ -64,7 +64,7 @@ try {
         Remove-Item -LiteralPath "Env:$name" -ErrorAction SilentlyContinue
     }
     $env:PATH = (Join-Path $env:SystemRoot 'System32') + ';' + $env:SystemRoot
-    Write-RunLog "Lightweight Installer 1.0.7.3: $Command."
+    Write-RunLog "Lightweight Installer {installer-version}: $Command." -VerifiedInstallerVersion $script:Trust.installerVersion
     if ($Command -in @('all','update-all','download-only','install','check')) {
         Write-InstallerEvent @{ type = 'phase'; phase = 'environment'; percent = 3 }
         $space = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($script:Root)).AvailableFreeSpace

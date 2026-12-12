@@ -12,6 +12,13 @@ if ($Command -ceq 'download-only') {
     Emit @{ type='complete'; command=$Command; percent=100; outcome='downloaded' }
     exit 0
 }
+if ($Command -in @('all','update-all')) {
+    Emit @{ type='phase'; phase='adb-start'; percent=90 }
+    Emit @{ type='phase'; phase='adb-ready'; percent=91 }
+    Emit @{ type='quest'; state='ADB_UNAUTHORIZED' }
+    Emit @{ type='phase'; phase='usb-authorization'; percent=92 }
+    Start-Sleep -Milliseconds 500
+}
 Emit @{ type='phase'; phase='install'; percent=95 }
 if ([Console]::ReadLine() -cne 'INSTALL_READY') { exit 3 }
 Start-Sleep -Milliseconds 350

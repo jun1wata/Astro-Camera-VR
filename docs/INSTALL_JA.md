@@ -10,7 +10,7 @@ Windows 11 x64、インターネット接続、USBデータ通信ケーブル、
 
 ## 2. Windows Installerを取得する
 
-**[Windows Installerをダウンロード（.exe）](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · 無料 · 約80 KB
+**[Windows Installerをダウンロード（.exe）](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · 無料 · 約87 KB
 
 通常の導入で取得するファイルは **Astro-Camera-VR-Installer.exe** だけです。GitHubの **Code → Download ZIP** で取得できるのはソースコードです。アプリの導入にはInstallerのEXEを使います。
 

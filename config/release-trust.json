@@ -1,6 +1,6 @@
 {
   "packageName": "com.jun1wata.astrocameravr",
-  "installerVersion": "1.0.7.3",
+  "installerVersion": "1.0.7.4",
   "minimumVersionCode": 38,
   "certificateSha256": "a9cdef327a4ef59c08b129782d291a60736ac74d4cd69c365dd611febca0e971",
   "latest": "https://api.github.com/repos/jun1wata/Astro-Camera-VR/releases/latest",

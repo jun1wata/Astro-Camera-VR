@@ -124,7 +124,7 @@ function Receive-StableRelease {
         if ([IO.File]::Exists($dest) -and (Get-Item -LiteralPath $dest).Length -eq $meta.bytes -and (Get-Sha256 $dest) -ceq $meta.sha256) {
             Write-InstallerEvent @{ type = 'phase'; phase = 'verify'; percent = 81 }
             $apk = Confirm-ReleaseApk $meta $dest
-            Write-RunLog "Verified cached release $($apk.VersionName)."
+            Write-RunLog 'Verified cached release {release-version}.' -VerifiedReleaseVersion $apk.VersionName
         } else {
             Write-InstallerEvent @{ type = 'phase'; phase = 'download'; percent = 40 }
             $temp = Join-Path $scratch $meta.file
@@ -134,7 +134,7 @@ function Receive-StableRelease {
             if ([IO.File]::Exists($dest)) { [IO.File]::Replace($temp, $dest, (Join-Path $scratch 'previous.apk')) }
             else { [IO.File]::Move($temp, $dest) }
             $apk.Path = $dest
-            Write-RunLog "Verified downloaded release $($apk.VersionName) / $($meta.bytes) bytes / SHA-256 $($apk.Sha256)"
+            Write-RunLog "Verified downloaded release {release-version} / $($meta.bytes) bytes / SHA-256 $($apk.Sha256)" -VerifiedReleaseVersion $apk.VersionName
         }
         Write-JsonFile $receipt $meta
         Write-InstallerEvent @{ type = 'apk'; path = $apk.Path; sha256 = $apk.Sha256; version = $apk.VersionName }
