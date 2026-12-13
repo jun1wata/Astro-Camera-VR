@@ -31,6 +31,9 @@ Astro Camera VR displays images from a USB QHYCCD astronomy camera on a large vi
 - Saved-image browsing, diagnostic exports, and camera compatibility reports
 - Easy installation on Quest with the Windows Installer
 
+
+**Capture guides:** [Record SER to SSD](docs/USER_GUIDE_EN.md#ser-recording) · [Capture and apply a flat](docs/USER_GUIDE_EN.md#flat-correction) · [Safely eject the SSD](docs/USER_GUIDE_EN.md#safe-eject)
+
 ## 3. Supported devices and requirements
 
 **Meta Quest 2, 3, 3s with QHY5III585C** is the only camera and headset combination verified in hardware. See the table for camera connection support based on the QHY SDK. The Windows Installer was tested on **Windows 11 x64**. Windows Installer installation and application operation were verified on **Meta Quest 2, Meta Quest 3, and Meta Quest 3S**. [Compatibility table](docs/COMPATIBILITY_EN.md)
@@ -91,6 +94,8 @@ Tested on Quest 3 with a QHY5III585C. A 15-minute 48.8-second RAW16 development 
 With uniform, steady illumination and the intended ROI, press **Capture Flat**. The app averages 20 valid frames without requiring a dark frame. If it cannot make a usable flat, it displays the reason, such as insufficient light, clipping, or changing illumination. The master is saved as a 16-bit PNG in the date folder's **flat** subfolder.
 
 Check **Apply Flat** to correct both the LIVE display and subsequent SER recordings. The most recent flat can be reused for another recording or after reconnecting, provided the camera and capture geometry match. Changing exposure, gain, offset, or display adjustments does not invalidate it. Retake the flat if the optical setup changes.
+
+To verify that correction was applied to the recording, look for `FlatCorrection=On` in the matching camera settings TXT. If you want uncorrected frames, clear **Apply Flat** before starting the recording.
 
 ## 11. Diagnostics and compatibility reports
 

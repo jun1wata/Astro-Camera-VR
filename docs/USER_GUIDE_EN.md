@@ -40,22 +40,41 @@ The app remembers exposure, gain, offset, USB Traffic, ROI, and the Monochrome/C
 
 Use **Still Image** to save a 16-bit RAW + PNG still when the camera supports RAW16. Wait for the capture to finish and LIVE to return. Select **Preview** after disconnecting to browse saved images on Quest.
 
+<a name="ser-recording"></a>
+
 ### Record RAW16 SER to an external SSD
 
-On Quest 2, 3, or 3S, connect the QHY camera and an exFAT SSD through a USB 3 hub with PD power. Select a writable location on the SSD with **Drive**. Recordings and still copies on the SSD are grouped by the Quest's local date.
+1. On Quest 2, 3, or 3S, connect the QHY camera and an exFAT SSD through a USB 3 hub with PD power. Select a writable SSD location with **Drive**.
+2. Connect the camera, wait for LIVE, and set your ROI (capture area), exposure, and gain. For an uncorrected recording, clear **Apply Flat**. To record with correction, [capture a flat](#flat-correction) first and check **Apply Flat**.
+3. Press **SER録画** (Record SER). For a new setup, make a short trial recording and watch the live image and status line.
+4. Press **録画停止** (Stop Recording). Wait for saving to finish and normal LIVE to resume. If you need to unplug the SSD, [eject it safely](#safe-eject).
 
-1. Connect the camera and start LIVE. Press **SER録画** (Record SER) when the button is available.
-2. Watch the LIVE image and the status line. The FPS display uses the capture timestamps from the last three seconds; the saved-frame count and drops are shown separately.
-3. Press **録画停止** (Stop Recording). Wait for LIVE to resume and for the files to finish saving. A completed recording has a name such as **20_44_23.ser** and a matching **20_44_23.CameraSettings.txt** in the date folder. The SER includes per-frame timestamps. A .ser.part file is unfinished.
-4. To unplug the SSD, press **Safe Eject** and then **OK**. Eject the SSD in Quest's storage settings before unplugging. If the headset does not offer an Eject option, turn it off completely first. To use an ejected drive again, unplug and reconnect its USB cable, then reselect the drive if needed.
+**Read the recording status:** The number after `SER16` counts frames saved to the SSD. `drop` counts frames that could not enter the app’s write queue. The `fps` value uses the latest three seconds of capture timestamps, not instantaneous SSD throughput or LIVE display FPS. Changing exposure during recording can temporarily lengthen frame intervals. Keep settings fixed when comparing capture rates.
 
-Tested on Quest 3 with a QHY5III585C. A 15-minute 48.8-second RAW16 development test at 2892 × 2180 with flat correction enabled recorded 9,460 frames at 9.97 fps on average; the capture log reported zero drops and repeats. Results depend on camera settings, USB equipment, and the SSD.
+**Check your files:** The folder for the Quest’s local date (`YYYY-MM-DD`) contains a pair such as `22_42_31.ser` and `22_42_31.CameraSettings.txt`. The SER holds per-frame timestamps; the TXT describes settings such as exposure, gain, ROI, and whether flat correction was applied. A `.ser.part` file has not been finalized. After recording, open the `.ser` on a PC and check that you can read the first and last frames.
 
-### Flat correction
+**Estimate SSD space:** A 2892 × 2180 RAW16 recording at 10 fps uses roughly 7.6 GB per minute for image data. Actual use varies with ROI and capture rate.
 
-With uniform, steady illumination and the intended ROI, press **Capture Flat**. The app averages 20 valid frames without requiring a dark frame. If it cannot make a usable flat, it displays the reason, such as insufficient light, clipping, or changing illumination. The master is saved as a 16-bit PNG in the date folder's **flat** subfolder.
+<a name="flat-correction"></a>
 
-Check **Apply Flat** to correct both the LIVE display and subsequent SER recordings. The most recent flat can be reused for another recording or after reconnecting, provided the camera and capture geometry match. Changing exposure, gain, offset, or display adjustments does not invalidate it. Retake the flat if the optical setup changes.
+### Capture and apply flat correction
+
+A flat helps correct uneven illumination such as vignetting or dust shadows. Astro Camera VR averages **20 valid frames** to make a master flat. It does not require dark frames.
+
+1. Select an SSD location with **Drive**. Keep the same camera, ROI, filter, and optical setup you will use for recording. Apply steady, even illumination with a flat panel or similar source. Adjust capture exposure so the flat is neither too dark nor clipped.
+2. Press **Capture Flat**. Keep the light and optics steady while the app collects the 20 frames. The master is saved as a 16-bit PNG in the date folder’s `flat` subfolder.
+3. Check **Apply Flat** and check the result in LIVE. Return to the target, adjust exposure as needed, then press **SER録画** (Record SER). Clear the checkbox before you start recording if you want to save the uncorrected frames.
+4. After recording, look for `FlatCorrection=On` in the camera settings TXT. To keep the master flat with the recording, save the file listed under `FlatFile` alongside the SER.
+
+**If flat capture fails:** Increase capture exposure or panel brightness if the flat is too dark; reduce them if it clips. If the illumination changes between frames, use a steadier source. If **Apply Flat** is disabled, check that the current camera, ROI, and readout match the flat. Changing exposure, gain, offset, or display adjustments does not invalidate the flat. Retake it after optical changes such as changing the filter or rotating the camera.
+
+**If only the PNG export fails:** When the app says correction is available, you can still use the current flat. The recording TXT shows `FlatFile=Not saved`. If you need the PNG, check the SSD connection and free space, then recapture the flat.
+
+<a name="safe-eject"></a>
+
+### Safely eject the SSD
+
+Stop recording and wait for files to finish saving. Select **Safe Eject**, then **OK**. Eject the SSD in Quest’s storage settings before unplugging it. If Quest offers no eject option, power it off completely before unplugging. To use the drive again, reconnect the USB cable and select the destination again if needed.
 
 ## 4. Diagnostics and reporting
 

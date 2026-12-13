@@ -41,6 +41,8 @@ The Windows EXE has no Authenticode signature. If SmartScreen or another securit
 
 Disconnect the camera, connect Quest to the PC, and select **Update**. A newer version with the same official signing certificate updates the installed app in place. If the exact same version is already installed, the Installer reports that it is current and skips the update. Switching from a differently signed development or test build may require replacing the existing app. Back up your settings and saved images first, and cancel if you are unsure. The Installer asks for confirmation before removing the existing app.
 
+After installation, see [SER recording to SSD](USER_GUIDE_EN.md#ser-recording) and [flat correction](USER_GUIDE_EN.md#flat-correction) in the user guide.
+
 ## 5. Troubleshooting
 
 - **Quest is undetected or awaiting approval** — Check Developer Mode, the USB data cable, and the prompt on Quest. If needed, try another data port and review Meta’s driver instructions.
