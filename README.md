@@ -66,7 +66,7 @@ Press Connect on the app screen and wait for the live image to appear. You can s
 
 ![English LIVE panel and solar image](images/screen_shot_en.jpeg)
 
-*Example LIVE screen from an earlier version. Current capture controls are described below.*
+*LIVE view of the Sun in Hα. The right-hand panel shows the SER recording and flat-correction controls.*
 
 ## 9. Capture settings
 
