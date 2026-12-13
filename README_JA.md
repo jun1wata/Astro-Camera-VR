@@ -18,7 +18,7 @@
 
 ## 1. 概要
 
-Astro Camera VRは、USB接続したQHYCCD天体撮影カメラの画像を VRゴーグルMeta QuestのVR空間に表示します。天体撮影用カメラとQuestをUSBで直接接続するので、ASIAir、SynLinkのようなコントロールボックスや PCは不要です。PCはアプリの導入・更新時のみ使用します。観測中は、カメラのLIVE画像をQuestのVR空間に表示された大画面で鮮明に見ることができます。特に太陽下の眩しい環境で、太陽Hα像などを詳細に観測するために開発しました。
+Astro Camera VRは、USB接続したQHYCCD天体カメラの画像を VRゴーグルMeta QuestのVR空間に表示します。天体撮影用カメラとQuestをUSBで直接接続するので、ASIAir、SynLinkのようなコントロールボックスや PCは不要です。PCはアプリの導入・更新時のみ使用します。観測中は、カメラのLIVE画像をQuestのVR空間に表示された大画面で鮮明に見ることができます。特に太陽下の眩しい環境で、太陽Hα像などを詳細に観測するために開発しました。
 
 ![望遠鏡の横にAstro Camera VRのLIVE画面を表示したQuest内の視界](images/quest_vrimage.jpeg)
 
