@@ -26,6 +26,7 @@ const char* reportedModel = "QHY5III585C";
 Result reportedColor = 4;
 Result reportedCooler = QHYCCD_NOTCOOL;
 bool trialControls = false;
+bool raw16Supported = true;
 bool trafficSupported = true;
 Limits trafficRange{0, 60, 1};
 
@@ -43,9 +44,10 @@ Result astro::qhy::record(const char*, Result result) { return result; }
 Result InitQHYCCDResource() { return note("initSDK"); }
 Result ReleaseQHYCCDResource() { return note("releaseSDK"); }
 Result OSXInitQHYCCDAndroidFirmwareArray(int vendor, int product, int fd) {
-    assert(vendor == 0x1618 && (product == 0x0585 || product == 0x0586 || product == 0x0679
-            || product == 0x0175) && fd == 13);
-    return note(product == 0x0585 ? "boot" : "register");
+    const bool boot = product == 0x0585 || product == 0x0462 || product == 0x0678 || product == 0x0174
+            || product == 0x0178 || product == 0x0200 || product == 0x0290 || product == 0x0568;
+    assert(vendor == 0x1618 && (boot || product == 0x0586 || product == 0x0679 || product == 0x0175) && fd == 13);
+    return note(boot ? "boot" : "register");
 }
 Result ScanQHYCCD() { return note("scan") == success ? scanCount : QHYCCD_ERROR; }
 Result GetQHYCCDId(uint32_t i, char* id) {
@@ -79,6 +81,7 @@ Result GetQHYCCDReadModeResolution(qhyccd_handle*, uint32_t, uint32_t* width, ui
 Result IsQHYCCDControlAvailable(qhyccd_handle*, CONTROL_ID id) {
     if (id == CAM_IS_COLOR) return reportedColor;
     if (id == CONTROL_COOLER) return reportedCooler;
+    if (id == CAM_16BITS && !raw16Supported) return QHYCCD_ERROR;
     if (id == CONTROL_USBTRAFFIC && !trafficSupported) return QHYCCD_ERROR;
     if (trialControls && id == CONTROL_OFFSET) return QHYCCD_ERROR;
     return id == CAM_COLOR ? 4 : id == CONTROL_SPEED ? QHYCCD_ERROR : success;
@@ -355,18 +358,44 @@ int main() {
     assert(cam.stop() == QHYCCD_ERROR && cam.changeRoi(choices[5], result) == invalidState);
     fail = {};
     assert(cam.close() == success && cam.release() == success);
+    for (int pid : {0x0462, 0x0678, 0x0174, 0x0178, 0x0200, 0x0290, 0x0568}) {
+        Camera trialBoot;
+        assert(trialBoot.initialize() == success);
+        assert(trialBoot.registerUsb(0x1618, pid, 13) == success);
+        assert(trialBoot.open() == invalidState); // must re-enumerate before opening a camera
+        assert(trialBoot.release() == success);
+    }
     Camera trial;
-    assert(trial.initialize() == success && trial.registerUsb(0x1618, 0x0678, 13) == invalidInput);
+    assert(trial.initialize() == success && trial.registerUsb(0x1618, 0x0920, 13) == invalidInput);
     assert(trial.registerUsb(0x1618, 0x0679, 13) == success && trial.open() == success);
     reportedModel = "QHY5III678C";
     assert(trial.identify(id, model) == success && std::string_view(model.data()) == reportedModel);
     assert(trial.configure(true, false, false, result) == invalidState);
     reportedModel = "QHY5III678M";
     assert(trial.identify(id, model) == success);
-    assert(trial.configure(true, false, false, result) == invalidInput); // Contradictory color ID.
+    assert(trial.configure(true, false, false, result) == invalidState); // requires experimental preparation
     reportedColor = QHYCCD_MONO;
-    assert(trial.configure(true, false, false, result) == success && result == choices[0]);
+    assert(trial.prepareCapture(true) == success);
+    assert(trial.configure(true, false, false, result) == success && result == choices[4]);
+    assert(trial.bufferLength() == 1280 * 720 && trial.begin() == success);
+    raw.resize(1280 * 720);
+    assert((trial.frame(raw.data(), raw.size(), frame) == success && frame == FrameInfo{1280, 720, 8, 1}));
+    assert(trial.stop() == success);
+    raw16Supported = false;
     assert(trial.captureBits(16) == invalidInput);
+    raw16Supported = true;
+    badRoi = true;
+    assert(trial.captureBits(16) == roiMismatch && trial.begin() == invalidState);
+    badRoi = false;
+    assert(trial.captureBits(16) == success && trial.bufferLength() == 1280 * 720 * 2);
+    raw.resize(1280 * 720 * 2);
+    assert(trial.begin() == success);
+    assert((trial.frame(raw.data(), raw.size(), frame) == success && frame == FrameInfo{1280, 720, 16, 1}));
+    assert(raw[0] == 27 && raw[1] == 156);
+    assert(trial.stop() == success && trial.captureBits(8) == success && trial.bufferLength() == 1280 * 720);
+    assert(trial.begin() == success);
+    assert((trial.frame(raw.data(), raw.size(), frame) == success && frame == FrameInfo{1280, 720, 8, 1}));
+    assert(trial.stop() == success);
     trafficSupported = false;
     calls.clear();
     assert(trial.set(CONTROL_USBTRAFFIC, 40) == QHYCCD_ERROR && calls.empty());
@@ -379,20 +408,28 @@ int main() {
     assert(trial.set(CONTROL_OFFSET, 5) == invalidInput);
     assert(trial.close() == success && trial.release() == success);
     Camera newRuntime;
-    assert(newRuntime.initialize() == success && newRuntime.registerUsb(0x1618, 0x0174, 13) == invalidInput);
+    assert(newRuntime.initialize() == success && newRuntime.registerUsb(0x1618, 0x0920, 13) == invalidInput);
     assert(newRuntime.registerUsb(0x1618, 0x0175, 13) == success && newRuntime.open() == success);
     reportedModel = "QHY5III 174M-Test";
     assert(newRuntime.identify(id, model) == success && std::string_view(model.data()) == reportedModel);
-    assert(newRuntime.prepareCapture() == invalidState);
+    assert(newRuntime.prepareCapture() == invalidState && newRuntime.prepareCapture(true) == invalidState);
+    reportedModel = "QHY5III174M";
+    assert(newRuntime.identify(id, model) == success);
     reportedCooler = 2;
     assert(newRuntime.prepareCapture(true) == invalidInput && newRuntime.begin() == invalidState);
     reportedCooler = QHYCCD_NOTCOOL;
     assert(newRuntime.prepareCapture(true) == success);
     assert(newRuntime.configure(true, false, false, result) == success);
     assert(result[2] == 1280 && result[3] == 720);
+    reportedModel = "QHY5III174C";
+    assert(newRuntime.identify(id, model) == success);
     reportedColor = QHYCCD_COLOR;
     assert(newRuntime.prepareCapture(true) == success
             && newRuntime.configure(true, false, false, result) == success);
+    assert(newRuntime.captureBits(16) == success && newRuntime.bufferLength() == 1280 * 720 * 2);
+    assert(newRuntime.begin() == success);
+    assert((newRuntime.frame(raw.data(), raw.size(), frame) == success && frame == FrameInfo{1280, 720, 16, 1}));
+    assert(newRuntime.stop() == success && newRuntime.captureBits(8) == success);
     assert(newRuntime.close() == success && newRuntime.release() == success);
     constexpr RoiPolicy policy{2, 2, 2, 2, 2892, 2180};
     assert((planRoi({0,0,3856,2180}, {0,0,3856,2180}, {}, {0,0,3840,2160}, policy, true, false)

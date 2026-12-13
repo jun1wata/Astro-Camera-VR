@@ -16,6 +16,12 @@ final class ZoomRevisions {
         newestFrame = centerFloor = 0;
     }
 
+    boolean transition(boolean wasLive, long previousTrial, boolean live, long trial) {
+        if (!live || (wasLive && trial == previousTrial)) return false;
+        newTrial();
+        return true;
+    }
+
     boolean acceptFrame(long revision) {
         if (revision < Math.max(newestFrame, centerFloor)) return false;
         newestFrame = revision;

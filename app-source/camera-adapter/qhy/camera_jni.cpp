@@ -249,6 +249,10 @@ CAMERA_JNI(jint, setLiveControl)(JNIEnv*, jobject, jboolean exposure, jdouble va
     return static_cast<jint>(camera.set(liveControl(exposure), value));
 }
 
+CAMERA_JNI(jint, setLiveOffset)(JNIEnv*, jobject, jdouble value) {
+    return static_cast<jint>(camera.set(CONTROL_OFFSET, value));
+}
+
 CAMERA_JNI(jdouble, getLiveControl)(JNIEnv*, jobject, jboolean exposure) {
     return camera.get(liveControl(exposure));
 }

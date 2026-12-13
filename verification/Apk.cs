@@ -83,8 +83,13 @@ namespace AstroRelease
                 Require(directory >= 32 && directory <= eocd && Size(bytes, eocd + 12) == eocd - directory,
                     "Invalid APK central directory.");
                 int block = SigningBlock(bytes, directory);
-                byte[] v2 = V2Record(bytes, block, directory);
-                string fingerprint = VerifyV2(v2, bytes, block, directory, eocd);
+                byte[] v2, v3;
+                SigningRecords(bytes, block, directory, out v2, out v3);
+                var contentDigest = ContentDigest(bytes, block, directory, eocd);
+                string fingerprint = VerifySigner(v2, contentDigest, false, v3 != null);
+                if (v3 != null)
+                    Require(VerifySigner(v3, contentDigest, true, false) == fingerprint,
+                        "APK v2 and v3 signer certificates differ.");
                 var result = ReadManifest(bytes, U16(bytes, eocd + 10));
                 result.Certificate = fingerprint;
                 return result;
@@ -113,9 +118,10 @@ namespace AstroRelease
             return block;
         }
 
-        private static byte[] V2Record(byte[] bytes, int block, int directory)
+        // Strict subset of the AOSP signing schemes: one RSA signer, no lineage or multiple SDK ranges.
+        private static void SigningRecords(byte[] bytes, int block, int directory, out byte[] v2, out byte[] v3)
         {
-            byte[] v2 = null;
+            v2 = v3 = null;
             bool paddingSeen = false;
             int end = directory - 24;
             for (int at = block + 8; at < end;)
@@ -131,6 +137,11 @@ namespace AstroRelease
                     Require(v2 == null && payloadLength <= 128 * 1024, "Repeated or oversized APK v2 record.");
                     v2 = Slice(bytes, at, payloadLength);
                 }
+                else if (id == 0xf05368c0)
+                {
+                    Require(v3 == null && payloadLength <= 128 * 1024, "Repeated or oversized APK v3 record.");
+                    v3 = Slice(bytes, at, payloadLength);
+                }
                 else
                 {
                     Require(id == 0x42726577 && !paddingSeen, "APK contains an unsupported signing scheme or record.");
@@ -141,10 +152,9 @@ namespace AstroRelease
                 at += payloadLength;
             }
             Require(v2 != null, "APK v2 signer is missing.");
-            return v2;
         }
 
-        private static string VerifyV2(byte[] record, byte[] apk, int block, int directory, int eocd)
+        private static string VerifySigner(byte[] record, byte[] contentDigest, bool v3, bool hasV3)
         {
             var scheme = new Reader(record);
             var signers = new Reader(scheme.Field());
@@ -152,6 +162,14 @@ namespace AstroRelease
             var signer = new Reader(signers.Field());
             signers.End();
             byte[] signed = signer.Field();
+            uint minSdk = 0, maxSdk = 0;
+            if (v3)
+            {
+                minSdk = signer.Number();
+                maxSdk = signer.Number();
+                Require(minSdk >= 1 && minSdk <= 30 && maxSdk == int.MaxValue,
+                    "APK v3 signer does not cover the supported Quest SDK range.");
+            }
             var signatures = new Reader(signer.Field());
             byte[] publicKey = signer.Field();
             signer.End();
@@ -164,9 +182,22 @@ namespace AstroRelease
             var signedFields = new Reader(signed);
             var digests = new Reader(signedFields.Field());
             var certificates = new Reader(signedFields.Field());
-            Require(signedFields.Field().Length == 0, "APK v2 attributes are unsupported.");
-            // apksigner can append a reserved, empty field to signed data.
-            if (signedFields.Left == 4) Require(signedFields.Number() == 0, "APK v2 reserved field is not empty.");
+            if (v3)
+                Require(signedFields.Number() == minSdk && signedFields.Number() == maxSdk,
+                    "APK v3 signed SDK range differs from outer range.");
+            var attributes = new Reader(signedFields.Field());
+            if (!v3 && hasV3)
+            {
+                // v2 stripping protection is signed and must require the present v3 record.
+                var attribute = new Reader(attributes.Field());
+                Require(attribute.Number() == 0xbeeff00d && attribute.Number() == 3,
+                    "APK v2 signing-scheme protection does not match v3.");
+                attribute.End();
+            }
+            attributes.End(); // reject rotations, unhandled attributes and signing scheme stripping
+            // apksigner can append a reserved, empty field for v2 signed data.
+            if (!v3 && signedFields.Left == 4)
+                Require(signedFields.Number() == 0, "APK v2 reserved field is not empty.");
             signedFields.End();
             var digest = new Reader(digests.Field());
             digests.End();
@@ -184,7 +215,7 @@ namespace AstroRelease
                 Require(rsa.VerifyData(signed, value, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1),
                     "APK signer signature is invalid.");
             }
-            Require(ContentDigest(apk, block, directory, eocd).SequenceEqual(expected), "APK signed content digest differs.");
+            Require(contentDigest.SequenceEqual(expected), "APK signed content digest differs.");
             using (var sha = SHA256.Create())
                 return BitConverter.ToString(sha.ComputeHash(certificate)).Replace("-", "").ToLowerInvariant();
         }

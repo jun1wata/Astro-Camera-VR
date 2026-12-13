@@ -17,7 +17,7 @@ $names = @('BayerDetection', 'DebayerPreview', 'PreviewDisplayMode', 'FixedRgbPr
     'LiveControlQueue', 'MonoHistogram', 'PreviewGamma', 'ZoomCenter', 'ZoomViewport', 'ZoomResampler',
     'UsbCameraProfiles', 'UsbSession', 'CameraDiagnostics', 'DiagnosticReport', 'DiagnosticSettings', 'DiagnosticFrameStats',
     'CaptureMemoryBudget', 'FrameFormat', 'CameraCapabilities', 'ZoomPress', 'ZoomRevisions',
-    'PreviewLayout', 'PreviewLease', 'RoiChoices', 'PngEncoder', 'StillRgb', 'SavedFrames', 'SavedPng', 'SavedStillRenderer', 'SavedFileOps', 'UiLanguage', 'LiveTiming', 'TrafficSetting', 'TrafficRequests', 'TrafficRestart')
+    'PreviewLayout', 'PreviewLease', 'RoiChoices', 'PngEncoder', 'StillRgb', 'SavedFrames', 'SavedPng', 'SavedStillRenderer', 'SavedFileOps', 'UiLanguage', 'LiveTiming', 'TrafficSetting', 'TrafficRequests', 'TrafficRestart', 'Ser16', 'SerRecordingInfo', 'Flat16', 'SerRange', 'CaptureSaveLayout', 'CapturePreferences')
 $javaFiles = @($names | ForEach-Object { Join-Path $source ($_ + '.java') })
 $fixtures = Get-ChildItem -LiteralPath (Join-Path $project 'tests\java') -Filter '*.java' -Recurse
 $javaFiles += $fixtures.FullName

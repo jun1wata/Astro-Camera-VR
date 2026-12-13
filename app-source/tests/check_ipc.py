@@ -81,7 +81,7 @@ assert 'previewLease.inFlight()' in publish and 'layout.bytes()' in publish
 assert publish.index('reply(MEMORY, memory)') < publish.index('closePreview()') < publish.index('previewLease.publish()')
 assert 'ack.putLong(FORMAT_GENERATION, data.getLong(FORMAT_GENERATION))' in activity
 assert 'previewLease.acknowledge(format, data.getInt("token"))' in capture
-assert 'source.pixels != null && live && matchesFormat(source, data)' in activity
+assert 'source.pixels != null && (live || serRecording) && matchesFormat(source, data)' in activity
 assert 'PreviewLease.isNewer(incoming, source.formatGeneration)' in activity and 'bytes != memory.getSize()' in activity
 assert 'if (source.mapping != null) SharedMemory.unmap(source.mapping)' in activity
 assert 'catch (ErrnoException | OutOfMemoryError' in publish and 'finally {' in publish
@@ -138,7 +138,11 @@ assert 'connect.setLayoutParams(' not in actions and 'disconnect.setLayoutParams
 assert 'diagnostic.setEnabled(' not in activity and 'licenses.setEnabled(' not in activity
 assert 'addSavedPreviewButton' not in activity and '"LIVE STOP"' not in activity
 assert 'maybeAutoStart();' in activity and 'link.autoStartSent' in activity
-assert 'addSaveButtons(panel)' in activity and 'save8 = button(row,' in activity and 'save16 = button(row,' in activity
+assert 'addSaveButtons(panel)' in activity and 'save16 = button(row,' in activity
+assert 'save8 = button(' not in activity and 'ejectButton = button(flatRow,' not in activity
+assert activity.count('ejectButton = button(row,') == 1
+dialog = activity.split('private void driveClosed()', 1)[1].split('private void serBlocked', 1)[0]
+assert dialog.index('.setPositiveButton(android.R.string.ok') < dialog.index('remove("captureDrive")') < dialog.index('ACTION_INTERNAL_STORAGE_SETTINGS')
 assert 'save16.setEnabled(canCapture() && raw16Available)' in activity
 check(fields(activity, "put"), {"saveBits": "Int"})
 check(fields(capture, "put"), {"raw16Available": "Boolean"})
@@ -151,9 +155,19 @@ assert still.index('stop("raw16")') < still.index('camera.setCaptureBits(16)') <
 assert still.index('stillFormat.matches(stillMetadata)') < still.index('finishStill(pixels, "")')
 assert still.index('stopStill("capture")') < still.index('camera.setCaptureBits(8)') < still.index('begin(resume)')
 assert 'if (disconnectRequested) return;' in still and 'camera.releaseStillBuffer()' in still
-assert all(word not in still for word in ('reply(FRAME', 'previewFrame(', 'reply(MEMORY'))
+# A RAW16 still must not publish live frames; SER may do so only in its guarded branch.
+ser_live = still.split('if (valid && ser != null) {', 1)[1].split('if (valid) {', 1)[0]
+assert 'ser.offer(stillBuffer, acquired);' in ser_live
+assert ser_live.count('previewFrame(') == 1 and 'return;' in ser_live
+assert still.count('previewFrame(') == 1
+assert all(word not in still for word in ('reply(FRAME', 'reply(MEMORY'))
 assert 'if (retiring || terminalAfterWrite != null) return;' in still
 assert 'if (!writerActive) retire("DISCONNECT complete", AppText.get(R.string.capture_ended))' in capture
+state_handler = activity.split("case STATE ->", 1)[1].split("case LIVE_CONTROL_INFO ->", 1)[0]
+assert state_handler.index("long previousLiveTrial = liveTrial;") < state_handler.index("liveTrial = (live || serRecording)")
+assert "preview.zoomRevisions.transition(wasLive, previousLiveTrial, live, liveTrial)" in state_handler
+assert "if (startsLiveTrial)" in state_handler
+assert 'if (frame.getLong("zoomTrial") != liveTrial) return;' in activity
 print("IPC capture contract PASS: automatic LIVE, stop/restart ROI, save exclusivity, RAW16 restore and disconnect priority")
 
 saved = load("SavedPreview")

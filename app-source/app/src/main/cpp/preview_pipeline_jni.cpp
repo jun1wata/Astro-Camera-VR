@@ -57,3 +57,19 @@ Java_com_jun1wata_astrocameravr_DebayerPreview_process(
     env->SetLongArrayRegion(times, 0, 3, elapsed);
     return env->ExceptionCheck() ? JNI_FALSE : JNI_TRUE;
 }
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_jun1wata_astrocameravr_DebayerPreview_display16(
+        JNIEnv* env, jclass, jobject raw16, jobject display, jint pixels, jint shift) {
+    if (shift < 0 || shift > 8) return JNI_FALSE;
+    if (pixels <= 0 || env->GetDirectBufferCapacity(raw16) < 2LL * pixels
+            || env->GetDirectBufferCapacity(display) < pixels) return JNI_FALSE;
+    auto src = static_cast<const unsigned char*>(env->GetDirectBufferAddress(raw16));
+    auto dst = static_cast<unsigned char*>(env->GetDirectBufferAddress(display));
+    if (!src || !dst) return JNI_FALSE;
+    for (int i = 0; i < pixels; ++i) {
+        unsigned v = (src[2*i] | (src[2*i+1] << 8)) >> shift;
+        dst[i] = static_cast<unsigned char>(v > 255 ? 255 : v);
+    }
+    return JNI_TRUE;
+}

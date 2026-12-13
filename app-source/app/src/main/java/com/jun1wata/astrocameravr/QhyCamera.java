@@ -37,6 +37,7 @@ final class QhyCamera implements CameraCapabilities.Probe {
     @Override public native long getMemoryRequirement();
     native int applyParameters(double exposureUs, double gain, double offset);
     native int setLiveControl(boolean exposure, double value);
+    native int setLiveOffset(double value);
     native double getLiveControl(boolean exposure);
     native int checkFd(int fd);
     native int usbLinkSpeed(int fd);

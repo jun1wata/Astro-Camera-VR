@@ -21,9 +21,17 @@ public final class Raw16SamplesSelfTest {
         } catch (IllegalArgumentException expected) { }
         assert Raw16Samples.available(true, true, true, false, false);
         assert Raw16Samples.available(true, true, false, true, true);
-        assert !Raw16Samples.available(false, true, false, true, true);
+        assert Raw16Samples.available(false, true, false, true, true);
+        assert !Raw16Samples.available(false, true, true, false, true);
+        assert !Raw16Samples.available(false, true, false, true, false);
         assert !Raw16Samples.available(true, false, false, true, true);
         assert !Raw16Samples.available(true, true, false, false, true);
+        assert Raw16Samples.trialLayoutUnchanged(true, null, 3, 0);
+        assert !Raw16Samples.trialLayoutUnchanged(true, null, 4, 4);
+        assert Raw16Samples.trialLayoutUnchanged(false, BayerDetection.Pattern.RGGB, 4, 4);
+        assert !Raw16Samples.trialLayoutUnchanged(false, BayerDetection.Pattern.RGGB, 4, 3);
+        assert !Raw16Samples.trialLayoutUnchanged(false, BayerDetection.Pattern.RGGB, 4, -1);
+        assert !Raw16Samples.trialLayoutUnchanged(false, null, 4, 4);
         System.out.println("RAW16 byte layout, evidence gate and immutable display conversion PASS");
     }
 }

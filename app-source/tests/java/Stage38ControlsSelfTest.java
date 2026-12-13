@@ -7,6 +7,7 @@ import java.util.Arrays;
 public final class Stage38ControlsSelfTest {
     public static void main(String[] args) {
         checkRanges();
+        checkArrowSteps();
         checkQueue();
         checkGamma();
         System.out.println("Stage38Controls: SDK range, latest-only IPC, Gamma LUT, Stage 3.7 identity and RAW preservation PASS");
@@ -34,6 +35,24 @@ public final class Stage38ControlsSelfTest {
         check(SdkControlRange.from(new double[]{0, 5, Double.NaN}) == null, "Malformed range");
     }
 
+    private static void checkArrowSteps() {
+        var exposure = SdkControlRange.from(new double[]{1, 300_000_000, 1});
+        var gain = SdkControlRange.from(new double[]{0, 230, 1});
+        var offset = SdkControlRange.from(new double[]{0, 255, 1});
+        check(SdkControlRange.nudge(20_000,100,1,900_000_000,exposure)==20_100, "Exposure +100us");
+        check(SdkControlRange.nudge(20_000,-100,1,900_000_000,exposure)==19_900, "Exposure -100us");
+        check(SdkControlRange.nudge(50,-100,1,900_000_000,exposure)==1, "Exposure lower limit");
+        check(SdkControlRange.nudge(20,1,0,230,gain)==21, "Gain +1");
+        check(SdkControlRange.nudge(20,-1,0,230,gain)==19, "Gain -1");
+        check(SdkControlRange.nudge(21,1,0,255,offset)==22, "Offset +1");
+        check(SdkControlRange.nudge(21,-1,0,255,offset)==20, "Offset -1");
+        check(SdkControlRange.nudge(255,1,0,255,offset)==255, "Offset upper limit");
+        check(SdkControlRange.nudge(0,-1,0,255,offset)==0, "Offset lower limit");
+        check(SdkControlRange.nudge(20_000,100,1,900_000_000,null)==20_100, "Offline exposure edit");
+        check(SdkControlRange.nudge(0,-1,0,Double.MAX_VALUE,null)==0, "Offline nonnegative gain");
+        System.out.println("PASS exposure/gain/offset arrow increments and range limits");
+    }
+
     private static void checkQueue() {
         LiveControlQueue queue = new LiveControlQueue();
         queue.offer(LiveControlQueue.EXPOSURE, 20_000);
@@ -42,13 +61,14 @@ public final class Stage38ControlsSelfTest {
         for (int i = 1; i <= 10_000; i++) {
             queue.offer(LiveControlQueue.EXPOSURE, i);
             queue.offer(LiveControlQueue.GAIN, i % 230);
+            queue.offer(LiveControlQueue.OFFSET, i % 256);
             queue.offer(LiveControlQueue.GAMMA, 20 + i % 281);
             check(queue.take() == null, "At most one request in flight");
         }
         check(!queue.complete(first.token() + 1) && queue.complete(first.token()), "Acknowledge matching token only");
         LiveControlQueue.Request latest = queue.take();
         check(latest != null && latest.exposure() == 10_000 && latest.gain() == 10_000 % 230
-                && latest.gamma() == 20 + 10_000 % 281, "Only latest value for each control");
+                && latest.gamma() == 20 + 10_000 % 281 && latest.offset() == 10_000 % 256, "Only latest value for each control");
         queue.offer(LiveControlQueue.EXPOSURE, 35_000);
         queue.discardPending();
         check(queue.complete(latest.token()) && queue.take() == null, "STOP discards waiting edits");

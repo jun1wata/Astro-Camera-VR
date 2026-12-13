@@ -54,7 +54,7 @@ assert change.index('stop("traffic")') < change.rindex("writeTraffic(requested)"
 frame = worker.split("private void getFrame()", 1)[1].split("private void collectHistogram(", 1)[0]
 assert frame.index("configuredFormat.matches(metadata)") < frame.index("FIRST_VALID_FRAME")
 assert 'finishTrafficChange(false, "FIRST_FRAME_TIMEOUT"' in frame
-assert 'data.putBoolean("live", live || (trafficChange != null' in worker
+assert 'data.putBoolean("live", live || serLive() || (trafficChange != null' in worker
 print("Traffic restart contract PASS: safety gates, interruption, preview retention and first valid frame")
 
 refresh = ui.split("private void refreshTrafficControls(", 1)[1].split("private boolean canCapture(", 1)[0]
@@ -71,7 +71,7 @@ assert "originalStop" not in ui and 'measureButton("LIVE STOP")' not in ui
 assert "new Spinner(" not in ui
 state = ui.split("case STATE ->", 1)[1].split("case LIVE_CONTROL_INFO ->", 1)[0]
 assert "buttons();" in state and "addView(" not in state and "button(" not in state
-for locale, brightness, disconnect_label in (("values", "Brightness", "Disconnect"), ("values-ja", "明るさ", "切断")):
+for locale, brightness, disconnect_label in (("values", "Display brightness", "Disconnect"), ("values-ja", "表示 明るさ", "切断")):
     strings = ElementTree.parse(base / f"app/src/main/res/{locale}/ui_strings.xml")
     values = {entry.get("name"): entry.text for entry in strings.getroot()}
     assert values["brightness"].strip('"') == brightness and values["button_disconnect"].strip('"') == disconnect_label

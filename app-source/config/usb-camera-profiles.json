@@ -10,7 +10,9 @@
       "QHY5III585C",
       "QHY5III585M"
     ],
-    "raw16LeModels": ["QHY5III585C"],
+    "raw16LeModels": [
+      "QHY5III585C"
+    ],
     "staticModels": [
       "QHY5III585C-",
       "QHY5III585M-"
@@ -41,6 +43,7 @@
     "bootPid": "0x0462",
     "runtimePid": "0x0463",
     "sdkModels": [
+      "QHY5III462C",
       "QHY5III462M"
     ],
     "staticModels": [
@@ -59,11 +62,11 @@
       "identify": true,
       "initialize": true,
       "live": true,
-      "ramTransfer": false,
+      "ramTransfer": true,
       "normal": false,
       "attach": false
     },
-    "reason": "runtime_capture_only"
+    "reason": "experimental_ram_live"
   },
   {
     "vendor": "QHYCCD",
@@ -73,6 +76,7 @@
     "bootPid": "0x0678",
     "runtimePid": "0x0679",
     "sdkModels": [
+      "QHY5III678C",
       "QHY5III678M"
     ],
     "staticModels": [
@@ -91,11 +95,11 @@
       "identify": true,
       "initialize": true,
       "live": true,
-      "ramTransfer": false,
+      "ramTransfer": true,
       "normal": false,
       "attach": false
     },
-    "reason": "runtime_capture_only"
+    "reason": "experimental_ram_live"
   },
   {
     "vendor": "QHYCCD",
@@ -104,7 +108,10 @@
     "vid": "0x1618",
     "bootPid": "0x0174",
     "runtimePid": "0x0175",
-    "sdkModels": [],
+    "sdkModels": [
+      "QHY5III174C",
+      "QHY5III174M"
+    ],
     "staticModels": [
       "QHY5III174C-",
       "QHY5III174M-"
@@ -121,11 +128,11 @@
       "identify": true,
       "initialize": true,
       "live": true,
-      "ramTransfer": false,
+      "ramTransfer": true,
       "normal": false,
       "attach": false
     },
-    "reason": "runtime_live_trial"
+    "reason": "experimental_ram_live"
   },
   {
     "vendor": "QHYCCD",
@@ -134,7 +141,10 @@
     "vid": "0x1618",
     "bootPid": "0x0178",
     "runtimePid": "0x0179",
-    "sdkModels": [],
+    "sdkModels": [
+      "QHY5III178C",
+      "QHY5III178M"
+    ],
     "staticModels": [
       "QHY5III178C-",
       "QHY5III178M-"
@@ -151,11 +161,11 @@
       "identify": true,
       "initialize": true,
       "live": true,
-      "ramTransfer": false,
+      "ramTransfer": true,
       "normal": false,
       "attach": false
     },
-    "reason": "runtime_live_trial"
+    "reason": "experimental_ram_live"
   },
   {
     "vendor": "QHYCCD",
@@ -164,7 +174,9 @@
     "vid": "0x1618",
     "bootPid": "0x0200",
     "runtimePid": "0x0201",
-    "sdkModels": [],
+    "sdkModels": [
+      "QHY5III200M"
+    ],
     "staticModels": [
       "QHY5III200M-"
     ],
@@ -180,11 +192,11 @@
       "identify": true,
       "initialize": true,
       "live": true,
-      "ramTransfer": false,
+      "ramTransfer": true,
       "normal": false,
       "attach": false
     },
-    "reason": "runtime_live_trial"
+    "reason": "experimental_ram_live"
   },
   {
     "vendor": "QHYCCD",
@@ -193,7 +205,10 @@
     "vid": "0x1618",
     "bootPid": "0x0290",
     "runtimePid": "0x0291",
-    "sdkModels": [],
+    "sdkModels": [
+      "QHY5III290C",
+      "QHY5III290M"
+    ],
     "staticModels": [
       "QHY5III290C-",
       "QHY5III290M-"
@@ -210,11 +225,11 @@
       "identify": true,
       "initialize": true,
       "live": true,
-      "ramTransfer": false,
+      "ramTransfer": true,
       "normal": false,
       "attach": false
     },
-    "reason": "runtime_live_trial"
+    "reason": "experimental_ram_live"
   },
   {
     "vendor": "QHYCCD",
@@ -223,7 +238,10 @@
     "vid": "0x1618",
     "bootPid": "0x0568",
     "runtimePid": "0x0569",
-    "sdkModels": [],
+    "sdkModels": [
+      "QHY5III568C",
+      "QHY5III568M"
+    ],
     "staticModels": [
       "QHY5III568C-",
       "QHY5III568M-"
@@ -240,11 +258,11 @@
       "identify": true,
       "initialize": true,
       "live": true,
-      "ramTransfer": false,
+      "ramTransfer": true,
       "normal": false,
       "attach": false
     },
-    "reason": "runtime_live_trial"
+    "reason": "experimental_ram_live"
   },
   {
     "vendor": "QHYCCD",

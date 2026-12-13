@@ -1,8 +1,10 @@
 # Astro Camera VR
 
-<a href="https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe"><img src="https://img.shields.io/badge/Windows%20Installer%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-0078D4?style=for-the-badge" alt="Windows Installerをダウンロード（.exe）" height="36"></a>
+<a href="https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe"><img src="https://img.shields.io/badge/Windows%20Installer%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-0078D4?style=for-the-badge" alt="Windows Installer 1.0.8.0をダウンロード（.exe）" height="36"></a>
 
-**[Windows Installerをダウンロード（.exe）](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · 無料 · 約87 KB
+**[Windows Installer 1.0.8.0をダウンロード（.exe）](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · 無料 · 約87 KB
+
+**v71（v0.2.10.31）に更新する場合は上のInstaller 1.0.8.0を使ってください。** 旧版ではv71を取得できません。 [リリース](https://github.com/jun1wata/Astro-Camera-VR/releases/tag/v0.2.10.31)
 
 1. InstallerのEXEをPCにダウンロードします。取得するファイルはこの1本だけです。
 2. QuestとPCをUSBデータケーブルでつなぎます。
@@ -25,7 +27,7 @@ Astro Camera VRは、USB接続したQHYCCD製天体撮影カメラの画像を V
 ## 2. 主な特徴
 
 - Quest上で、画像LIVE表示と撮影条件、画像表示設定
-- RAW＋PNG静止画保存。対象機種の条件を満たす場合に16ビット保存
+- 対応機種で16ビット静止画と外付けSSDへのRAW16 SER録画。LIVEとSERにフラット補正を適用可能
 - 保存画像の閲覧、診断レポート出力、カメラ互換性報告
 - Windows Installerで、Questに簡単に導入可能
 
@@ -59,15 +61,34 @@ Meta Horizonモバイルアプリで設定済みのQuestの設定で、開発者
 
 ![日本語のLIVE操作パネルと太陽像](images/screen_shot_jp.jpeg)
 **LIVE画像は、右コントローラーのトリガーで指定した青十字マークを中心に、ジョイスティックの上方向で拡大、下方向で縮小ができます。**
-*LIVE画面の例。撮像条件と画像表示の設定が可能です。*
+*旧版のLIVE画面です。現在の保存・録画ボタンは下記をご覧ください。*
 
 ## 9. 撮像パラメータ
 
-露出の単位はµs（マイクロ秒）です。スライダーでリアルタイムで、露出とゲインを調整し、オフセットは数欄に入力します。USB Trafficで、フレームレート、CPU使用率を調整します。変更に伴いLIVEが一時停止・再開する場合があります。明るさ、コントラスト、表示Gammaでリアルタイムに表示を調整します。 [設定範囲と操作](docs/USER_GUIDE_JA.md)
+露出の単位は µs（マイクロ秒）です。対応時はLIVEのスライダーで露出・ゲインを調整できます。数値の横にある ▲／▼ を押すと、カメラの設定範囲内で露出は100 µs、ゲインとオフセットは1ずつ変わります。**USB Traffic** は撮像速度やCPU負荷に影響します。変更時にLIVEが一時停止することがあります。表示 明るさ・表示 コントラスト・表示 Gammaは、表示だけを調整します。
+
+露出、ゲイン、オフセット、USB Traffic、ROI、カラー／モノクロは次回起動時に復元します。撮像条件はカメラ接続時に適用し、前回のROIに対応していない場合は、選択可能なROIで開始します。 [操作マニュアル](docs/USER_GUIDE_JA.md)
 
 ## 10. 画像保存
 
-**RAW⁺PNG保存** の **８ビット**、または **１６ビット** を選びます。16ビット保存後は取得が終わりRAW8 LIVEへ復帰するまで待ちます。切断後に **保存画像** を開いて閲覧します。 [保存と閲覧](docs/USER_GUIDE_JA.md)
+RAW16対応時は **静止画** で16ビットのRAW＋PNGを保存できます。保存が終わり、LIVEに戻るまで待ちます。カメラを切断すると、Quest側の画像を **保存画像** から閲覧できます。
+
+### 外付けSSDへのRAW16 SER録画
+
+Quest 3に、PD給電対応のUSB 3ハブを介してQHYカメラとexFATの外付けSSDを接続します。**ドライブ** でSSDの書き込み可能な場所を選びます。SSD上の録画と静止画は、Questの現地日付ごとのフォルダーに保存されます。
+
+1. カメラを接続してLIVEを開始します。**SER録画** が有効になったら押します。
+2. 録画中はLIVE画像と最上段の状態表示を確認できます。FPSは直近3秒の撮影時刻から算出し、保存フレーム数とドロップ数は別に表示します。
+3. **録画停止** を押し、LIVEに戻って保存が完了するまで待ちます。日付フォルダーには例として **20_44_23.ser** と **20_44_23.CameraSettings.txt** が保存されます。SERには各フレームの時刻が入ります。.ser.part は保存が確定していないファイルです。
+4. SSDを外すときは **安全取出** → **OK** を押し、Questのストレージ設定でSSDを取り出してからUSBケーブルを抜きます。取り出し項目がない場合は、Questを完全に電源オフにしてから抜きます。再使用時はUSBケーブルを抜き差しし、必要に応じて **ドライブ** を選び直します。
+
+Quest 3＋QHY5III585Cで試験しています。2892 × 2180、RAW16、フラット補正ONで15分48.8秒録画した開発中の試験例では、9,460フレーム、平均9.97 fpsで、撮影ログ上のドロップ・重複はともに0でした。速度はカメラ設定・USB機器・SSDにより異なります。
+
+### フラット補正
+
+撮影に使うROIのまま、均一で明るさが安定した光を入れて **フラット撮影** を押します。ダーク撮影は不要で、有効な20フレームの平均から補正画像を作成します。暗すぎる、飽和している、撮影中に明るさが変わったなど、補正画像を作れなかった場合は理由が画面に出ます。補正画像は日付フォルダー内の **flat** サブフォルダーに16ビットPNGで保存します。
+
+**フラット有** にチェックを入れると、LIVE表示と次のSER録画に補正を適用します。同じカメラ・ROIなどの読み出し条件なら、録画のやり直しや再接続時も直前のフラットを再利用できます。露出・ゲイン・オフセット・表示調整を変えてもフラットは無効になりません。光学系を変更した場合は撮り直してください。
 
 ## 11. 診断・互換性報告
 

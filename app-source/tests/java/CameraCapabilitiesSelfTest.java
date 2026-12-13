@@ -10,7 +10,7 @@ public final class CameraCapabilitiesSelfTest {
         long length = 36_078_720;
 
         @Override public int getSdkVersion(int[] version) {
-            System.arraycopy(new int[]{24, 11, 20, 16}, 0, version, 0, 4);
+            System.arraycopy(new int[]{26, 6, 8, 12}, 0, version, 0, 4);
             return 0;
         }
         @Override public long getCameraType() { return optionalFailed ? 0xffffffffL : 585; }
@@ -59,7 +59,7 @@ public final class CameraCapabilitiesSelfTest {
         var supported = CameraCapabilities.Support.SUPPORTED;
         var unknown = CameraCapabilities.Support.UNKNOWN;
         var unsupported = CameraCapabilities.Support.UNSUPPORTED;
-        assert snap.sdkVersion().value().equals("24.11.20.16") && snap.type().value() == 585;
+        assert snap.sdkVersion().value().equals("26.6.8.12") && snap.type().value() == 585;
         assert snap.sensor().value().chipBits() == 16 && snap.sensor().value().pixelWidthUm() == 2.9;
         assert snap.readModes().size() == 2 && snap.currentReadMode().value() == 0;
         assert snap.readModes().get(0).name().value().equals("Mode 0");
@@ -107,20 +107,27 @@ public final class CameraCapabilitiesSelfTest {
         sdk.length = 8_406_080;
         sdk.color = 3;
         snap = CameraCapabilities.readQhy(sdk, "trial", "QHY5III678M", false, log::add);
-        assert snap.permitsTrial("24.11.20.16", 3856, 2180) && !snap.permitsTrial("wrong", 3856, 2180);
+        assert snap.permitsTrial("26.6.8.12", 3856, 2180) && !snap.permitsTrial("wrong", 3856, 2180);
         assert snap.offset().range().value() == null && snap.traffic().range().value() == null;
         assert snap.raw16().value() == null;
+        assert snap.trialBlockReason("24.11.20.16", 1280, 720, true).equals("sdk_version");
+        assert snap.trialBlockReason("26.6.8.12", 0, 720, true).equals("memory");
+        sdk.color = 4;
+        snap = CameraCapabilities.readQhy(sdk, "trial", "QHY5III678C", false, log::add);
+        assert snap.permitsTrial("26.6.8.12", 1280, 720, true);
+        assert snap.trialBlockReason("26.6.8.12", 1280, 720, false).equals("sensor_type");
+        sdk.color = 3;
         assert snap.exposure().range().value().snap(500) == 230 && snap.gain().range().value().snap(9.2) == 9;
         sdk.length = FrameFormat.MAX_SDK_BYTES + 1L;
         snap = CameraCapabilities.readQhy(sdk, "trial", "QHY5III678M", false, log::add);
-        assert !snap.permitsTrial("24.11.20.16", 3856, 2180);
+        assert !snap.permitsTrial("26.6.8.12", 3856, 2180);
         sdk.length = 1_000_000;
         assert !CameraCapabilities.readQhy(sdk, "trial", "QHY5III678M", false, log::add)
-                .permitsTrial("24.11.20.16", 3856, 2180);
+                .permitsTrial("26.6.8.12", 3856, 2180);
         sdk.color = 0;
         sdk.length = 8_406_080;
         assert !CameraCapabilities.readQhy(sdk, "trial", "QHY5III678M", false, log::add)
-                .permitsTrial("24.11.20.16", 3856, 2180);
+                .permitsTrial("26.6.8.12", 3856, 2180);
         var full = new FrameFormat.Rect(0, 0, 9600, 6422);
         var ranked = RoiChoices.rank(RoiChoices.candidates(full, full.width(), full.height(), false), full);
         assert ranked.shown().get(0).size().equals(new RoiChoices.Size(9600, 1250));

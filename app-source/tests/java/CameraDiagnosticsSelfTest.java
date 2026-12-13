@@ -4,8 +4,8 @@ public final class CameraDiagnosticsSelfTest {
     public static void main(String[] args) {
         var runtime = UsbCameraProfiles.connectProfile(0x1618, 0x0175);
         assert runtime.policy().identify() && runtime.policy().initialize() && runtime.policy().live();
-        assert runtime.policy().usbInfo() && !runtime.policy().ramTransfer() && !runtime.policy().attach();
-        assert UsbCameraProfiles.connectProfile(0x1618, 0x0174) == null;
+        assert runtime.policy().usbInfo() && runtime.policy().ramTransfer() && !runtime.policy().attach();
+        assert UsbCameraProfiles.connectProfile(0x1618, 0x0174) == runtime;
         assert UsbCameraProfiles.observedProfile(0x1618, 0x0174) == runtime;
         assert UsbCameraProfiles.connectProfile(0x1618, 0x0921) == null;
         assert UsbCameraProfiles.observedProfile(0x1618, 0x0921) != null;

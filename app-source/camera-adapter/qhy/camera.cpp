@@ -164,7 +164,7 @@ Result Camera::available(CONTROL_ID id) const {
 
 Result Camera::prepareCapture(bool trial) {
     if (!handle_ || !identityRead_ || !profile_->initializeAllowed || streaming_
-            || (!verifiedModel_ && !(trial && profile_->liveAllowed))) return invalidState;
+            || !verifiedModel_ || (!baselineModel_ && !(trial && profile_->liveAllowed))) return invalidState;
     trialAllowed_ = trial && !baselineModel_ && profile_->liveAllowed;
     readoutPrepared_ = false;
     configured_ = false;
@@ -215,7 +215,7 @@ Result Camera::firmwareVersion(std::array<uint8_t, 16>& output) const {
 
 Result Camera::configure(bool centerRoi, bool hdRoi, bool color, Rectangle& selected,
                          uint32_t requestedWidth, uint32_t requestedHeight) {
-    if (!handle_ || (!verifiedModel_ && !trialAllowed_) || !profile_->initializeAllowed || streaming_) return invalidState;
+    if (!handle_ || !verifiedModel_ || (!baselineModel_ && !trialAllowed_) || !profile_->initializeAllowed || streaming_) return invalidState;
     if (!readoutPrepared_) {
         const auto status = prepareCapture(trialAllowed_);
         if (status != success) return status;
@@ -306,8 +306,10 @@ Result Camera::changeRoi(const Rectangle& requested, Rectangle& actual) {
 Result Camera::captureBits(uint32_t bits) {
     if (!configured_ || streaming_) return invalidState;
     if (bits != 8 && bits != 16) return invalidInput;
-    if (bits == 16 && (!raw16LayoutKnown_
-            || (!baselineModel_ && (!trialAllowed_ || available(CAM_16BITS) != success)))) return invalidInput;
+    // The QHY SDK documents RAW16/MONO16 as packed little-endian samples. Keep the
+    // baseline whitelist and allow only verified identities in the explicit trial path.
+    if (bits == 16 && !(baselineModel_ ? raw16LayoutKnown_
+            : trialAllowed_ && verifiedModel_ && available(CAM_16BITS) == success)) return invalidInput;
     bufferLength_ = 0;
     auto result = record("SetQHYCCDBitsMode stopped", SetQHYCCDBitsMode(handle_, bits));
     if (result != success) return result;

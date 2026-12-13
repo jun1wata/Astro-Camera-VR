@@ -55,12 +55,19 @@ $wrong.bytes = (Get-Item -LiteralPath $OtherApk).Length
 ExpectError APK_CERTIFICATE { Confirm-ReleaseApk $wrong $OtherApk }
 $wrong = $approved.PSObject.Copy()
 $wrong.versionCode=$real.VersionCode+1
+if ($real.VersionName -ceq '0.2.10.31-qhy-raw16-trial') {
+    ExpectError RELEASE_METADATA { Confirm-ReleaseApk $wrong $ApkPath }
+    $wrong.versionName='0.2.10.31-stage2.10.31'
+}
 ExpectError APK_VERSION { Confirm-ReleaseApk $wrong $ApkPath }
 $wrong.versionCode=37
 ExpectError RELEASE_METADATA { Confirm-ReleaseApk $wrong $ApkPath }
 $wrong = $approved.PSObject.Copy()
 $wrong.packageName='example.invalid'
 ExpectError RELEASE_METADATA { Confirm-ReleaseApk $wrong $ApkPath }
+$wrong = $approved.PSObject.Copy()
+$wrong.versionName='0.2.10.31-arbitrary-trial'
+ExpectError RELEASE_METADATA { Confirm-ReleaseMetadata $wrong }
 
 $mockMeta=Join-Path $script:Root 'mock/release-manifest.json'
 $mockApi=Join-Path $script:Root 'mock/api.json'

@@ -25,7 +25,13 @@ import android.os.Process;
 import android.os.SharedMemory;
 import android.os.SystemClock;
 import android.system.ErrnoException;
+import android.util.AtomicFile;
 import android.util.Log;
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -77,6 +83,7 @@ public class CaptureService extends Service {
     private Bundle stillResume;
     private ByteBuffer stillBuffer;
     private FrameFormat stillFormat;
+    private boolean stillAcceptedFrame;
     private long stillStarted, stillDeadline, stillTrial;
     private final int[] stillMetadata = new int[4];
     private final Runnable stillPoll = this::readStill;
@@ -95,7 +102,7 @@ public class CaptureService extends Service {
     private int lastError;
     private long lastSample, lastCpu, lastOk, lastFailures, lastPixelLog, lastMemory, lastFailureLog;
     private long lastFormatLog;
-    private SdkControlRange exposureRange, gainRange;
+    private SdkControlRange exposureRange, gainRange, offsetRange;
     private double liveExposureUs;
     private long exposureGraceUntil;
     private PreviewGamma previewGamma;
@@ -327,6 +334,14 @@ public class CaptureService extends Service {
                 publishPreviewSize();
             }
             case SAVE -> requestSave(data);
+            case FLAT_DISPLAY -> setFlatDisplay(data.getBoolean("enabled"));
+            case SSD_REMOVE -> {
+                if (closingDriveWriter != null && !closingDriveWriter.writerRunning()) closingDriveWriter = null;
+                Bundle result = new Bundle();
+                result.putBoolean("ready", !saving.get() && !writerActive && flatStack == null
+                        && ser == null && closingDriveWriter == null && !retiring);
+                reply(SSD_REMOVE_RESULT, result);
+            }
             default -> { }
         }
     }
@@ -346,6 +361,11 @@ public class CaptureService extends Service {
             return;
         }
         profile = requested.profile();
+        if (bootOnly() && !profile.hardwareVerified() && !data.getBoolean("trialRamApproved")) {
+            diagnostic("trial_ram", "blocked", null, 0, "approval_missing");
+            retire(AppText.get(R.string.usb_check_failed));
+            return;
+        }
         Bundle routeEvidence = new Bundle();
         routeEvidence.putString("usb_profile", profile.family());
         routeEvidence.putString("usb_static_grade", profile.confidence());
@@ -402,10 +422,17 @@ public class CaptureService extends Service {
             int[] version = new int[4];
             int versionStatus = camera.getSdkVersion(version);
             Bundle info = new Bundle();
-            if (versionStatus == 0) info.putString("sdk_runtime", String.format(Locale.ROOT,
-                    "%d.%d.%d.%d", version[0], version[1], version[2], version[3]));
+            String runtime = versionStatus == 0 ? String.format(Locale.ROOT,
+                    "%d.%d.%d.%d", version[0], version[1], version[2], version[3]) : "";
+            if (!runtime.isEmpty()) info.putString("sdk_runtime", runtime);
             reply(DIAGNOSTIC_VALUES, info);
             diagnostic("GetQHYCCDSDKVersion", versionStatus == 0 ? "ok" : "failed", versionStatus, 0, "");
+            if (!profile.hardwareVerified() && !getString(R.string.qhy_expected_runtime).equals(runtime)) {
+                diagnostic("trial_sdk", "blocked", versionStatus, 0, "expected_packaged_runtime:" + runtime);
+                releaseHealthy();
+                retire(AppText.get(R.string.trial_sdk_mismatch));
+                return;
+            }
         }
         int result = initialized
                 ? call(String.format(Locale.ROOT, "OSXInitQHYCCDAndroidFirmwareArray(vid=%04x pid=%04x)", vid, pid),
@@ -479,7 +506,7 @@ public class CaptureService extends Service {
                 verified == 0 ? identity[1] : "");
         log.add("CAMERA_IDENTITY generation=" + generation + " id=" + identity[0]
                 + " model=" + identity[1] + " expected=" + profile.sdkModels() + " sdkRet=" + verified);
-        if (verified != 0 || !profile.policy().initialize() || !profile.policy().live()) {
+        if (verified != 0 || !profile.acceptsModel(identity[1]) || !profile.policy().initialize() || !profile.policy().live()) {
             diagnostic("model_policy", "blocked", null, 0, profile.reason());
             releaseHealthy();
             retire(verified == 0
@@ -506,11 +533,12 @@ public class CaptureService extends Service {
         }
         exposureRange = capabilities.exposure().range().value();
         gainRange = capabilities.gain().range().value();
-        raw16Available = Raw16Samples.available(profile.knowsRaw16Layout(capabilities.model()),
-                Boolean.TRUE.equals(capabilities.raw16().value()), baselineCamera(), trialPassed, monochrome());
+        offsetRange = baselineCamera() ? capabilities.offset().range().value() : null;
+        refreshRaw16Availability();
         log.add("RAW16_CAPABILITY model=" + capabilities.model() + " sdk=" + capabilities.sdkVersion()
                 + " raw16=" + capabilities.raw16() + " live=" + capabilities.live()
                 + " single=" + capabilities.single() + " available=" + raw16Available);
+        if (baselineCamera() && raw16Available) restoreLastFlat(identity[0]);
         previewGamma = new PreviewGamma();
         gammaCrc = new CRC32();
         if (hasDetectedBayer() && BayerDetection.knownModel(capabilities.model())) {
@@ -677,9 +705,13 @@ public class CaptureService extends Service {
         var mode = capabilities.currentReadMode();
         diagnosticSettings.sdkReadback("read_mode", mode.value(), mode.sdkResult(), "GetQHYCCDReadMode", capabilityReadAt);
         publishDiagnosticSettings();
-        if (!baselineCamera() && !capabilities.permitsTrial(profile.sdkVersion(), w, h, trialCamera)) {
-            log.add("TRIAL_CAMERA_REJECTED model=" + identity[1] + " reason=capability_or_capacity");
-            return false;
+        if (!baselineCamera()) {
+            String sdk = getString(R.string.qhy_expected_runtime);
+            String reason = capabilities.trialBlockReason(sdk, w, h, trialCamera);
+            diagnostic("trial_live_gate", reason.isEmpty() ? "ok" : "blocked", null, 0, reason);
+            log.add("TRIAL_CAMERA_GATE model=" + identity[1] + " sdk=" + capabilities.sdkVersion().value()
+                    + " expected=" + sdk + " reason=" + (reason.isEmpty() ? "eligible_raw8" : reason));
+            if (!reason.isEmpty()) return false;
         }
         log.add("CAMERA_POLICY model=" + identity[1] + " usb=" + capabilities.usbAddress()
                 + " firmware=" + profile.firmware() + " adcBits=" + capabilities.adcBits().support()
@@ -774,6 +806,15 @@ public class CaptureService extends Service {
                 options[at++] = option.size().height();
             }
             data.putIntArray("roiOptions", options);
+            if (flatDisplay && flatMaster != null && configuredFormat.readMode() != null) {
+                for (RoiChoices.Option option : roiOptions) {
+                    if (flatMaster.matchesRoi(option, configuredFormat.binX(), configuredFormat.binY(),
+                            configuredFormat.readMode())) {
+                        data.putIntArray("lastFlatRoi", new int[]{option.size().width(), option.size().height()});
+                        break;
+                    }
+                }
+            }
         }
         data.putIntArray("appliedRoi", new int[]{actual.x(), actual.y(), actual.width(), actual.height()});
         if (!initial && pendingRoiStart == null) data.putBoolean("restoreSelection", true);
@@ -814,6 +855,15 @@ public class CaptureService extends Service {
         return !trialCamera && capabilities != null && BayerDetection.knownModel(capabilities.model());
     }
 
+    private void refreshRaw16Availability() {
+        raw16Available = capabilities != null && configuredFormat != null
+                && Raw16Samples.available(profile.knowsRaw16Layout(capabilities.model()),
+                    Boolean.TRUE.equals(capabilities.raw16().value()), baselineCamera(), trialPassed,
+                    monochrome() || (capabilities.color() == CameraCapabilities.Color.COLOR
+                            && hasDetectedBayer() && !detectedBayer.usedFallback()
+                            && configuredFormat.bayer() != null));
+    }
+
     private double readTraffic() {
         if (!TrafficSetting.hasRange(ranges[3], ranges[4], ranges[5])
                 || disconnectRequested || !present()) return Double.NaN;
@@ -845,6 +895,16 @@ public class CaptureService extends Service {
             data.putDouble("gain", value);
             if (live && gainRange.contains(value)) liveGain = value;
         }
+        if (offsetRange != null) {
+            data.putDoubleArray("offsetRange", new double[]{offsetRange.min, offsetRange.max, offsetRange.step});
+            if ((live || serLive()) && offsetRange.contains(liveOffset)) data.putDouble("offset", liveOffset);
+        }
+        if (live && configuredFormat != null) {
+            data.putIntArray("captureSettingsRoi", new int[]{configuredFormat.roi().width(), configuredFormat.roi().height()});
+            data.putDouble("captureSettings_exposure", liveExposureUs);
+            data.putDouble("captureSettings_gain", liveGain);
+            data.putDouble("captureSettings_offset", liveOffset);
+        }
         reply(LIVE_CONTROL_INFO, data);
         publishDiagnosticSettings();
     }
@@ -854,13 +914,16 @@ public class CaptureService extends Service {
         long requestedTrial = request.getLong("trial");
         result.putLong("token", request.getLong("token"));
         result.putLong("trial", requestedTrial);
-        String unavailable = !live || stalled || requestedTrial != trial ? AppText.get(R.string.live_trial_stale)
+        String unavailable = (!live && !serLive()) || stalled || requestedTrial != trial ? AppText.get(R.string.live_trial_stale)
                 : !present() ? AppText.get(R.string.usb_detached) : "";
         if (request.containsKey("exposure")) {
             result.putBundle("exposure", applyLiveCameraControl(true, request.getDouble("exposure"), unavailable));
         }
         if (request.containsKey("gain")) {
             result.putBundle("gain", applyLiveCameraControl(false, request.getDouble("gain"), unavailable));
+        }
+        if (request.containsKey("offset")) {
+            result.putBundle("offset", applyLiveOffset(request.getDouble("offset"), unavailable));
         }
         if (request.containsKey("gamma") || request.containsKey("brightness") || request.containsKey("contrast")) {
             PreviewGamma.Settings current = previewGamma == null ? PreviewGamma.Settings.DEFAULTS : previewGamma.settings();
@@ -870,7 +933,17 @@ public class CaptureService extends Service {
             writeTone(result, accepted ? requested : current);
             result.putBoolean("gammaAccepted", accepted);
         }
+        if (serLive() && stillResume != null) {
+            if (request.containsKey("exposure") || request.containsKey("gain") || request.containsKey("offset"))
+                ser.settingsChanged(Instant.now(), successes, recordedSettings());
+            stillResume.putDouble("exposure", liveExposureUs);
+            stillResume.putDouble("gain", liveGain);
+            stillResume.putDouble("offset", liveOffset);
+            if (previewGamma != null) writeTone(stillResume, previewGamma.settings());
+            if (request.containsKey("exposure")) stillDeadline = SystemClock.elapsedRealtime() + exposureTimeout(liveExposureUs);
+        }
         reply(LIVE_CONTROL_RESULT, result);
+        if (request.containsKey("exposure") || request.containsKey("gain") || request.containsKey("offset")) publishSaving();
         publishDiagnosticSettings();
     }
 
@@ -923,6 +996,42 @@ public class CaptureService extends Service {
         result.putDouble("requested", requested);
         if (ret != null) result.putInt("sdkRet", ret);
         result.putDouble("readback", readback);
+        result.putString("reason", reason);
+        result.putDouble("current", exposure ? liveExposureUs : liveGain);
+        return result;
+    }
+
+    private Bundle applyLiveOffset(double requested, String unavailable) {
+        String reason = unavailable;
+        double readback = Double.NaN;
+        Integer ret = null;
+        diagnosticSettings.userRequest("offset", requested, SystemClock.elapsedRealtime());
+        if (reason.isEmpty()) {
+            if (detached) reason = AppText.get(R.string.usb_detached);
+            else if (offsetRange == null || !offsetRange.contains(requested))
+                reason = AppText.get(R.string.sdk_value_range);
+            else {
+                ret = camera.setLiveOffset(requested);
+                diagnosticSettings.sdkSetting("offset", requested, ret, "SetQHYCCDParam(OFFSET)", "live_user",
+                        SystemClock.elapsedRealtime());
+                if (!detached) readback = camera.readControl(7);
+                boolean valid = offsetRange.contains(readback);
+                diagnosticSettings.sdkReadback("offset", valid ? readback : null,
+                        readback == 4294967295.0 || readback == -1 ? 4294967295L : null,
+                        "GetQHYCCDParam(OFFSET)", SystemClock.elapsedRealtime());
+                if (valid) liveOffset = readback;
+                else if (ret == 0) liveOffset = requested;
+                if (ret != 0) reason = AppText.get(R.string.sdk_set_failed);
+                else if (!valid) reason = AppText.get(R.string.sdk_read_failed);
+                else if (!SdkControlRange.sameValue(requested, readback))
+                    reason = AppText.get(R.string.sdk_read_mismatch);
+            }
+        }
+        log.add("LIVE_CONTROL param=Offset requested=" + requested + " sdkRet=" + ret
+                + " readback=" + readback + " reason=" + reason);
+        Bundle result = new Bundle();
+        result.putDouble("current", liveOffset);
+        if (ret != null) result.putInt("sdkRet", ret);
         result.putString("reason", reason);
         return result;
     }
@@ -1257,6 +1366,7 @@ public class CaptureService extends Service {
             failRoiStart("invalid_frame_format");
             return;
         }
+        refreshRaw16Availability();
         publishDiagnosticFormat();
         log.add("ROI_APPLY_END generation=" + generation + " sdkReadback=" + readback
                 + " payload=" + configuredFormat.payloadBytes() + " capture=not_started");
@@ -1315,6 +1425,11 @@ public class CaptureService extends Service {
                 state(AppText.get(R.string.parameters_failed), true);
                 return;
             }
+        }
+        if (baselineCamera() && "connect".equals(data.getString("liveCause"))) {
+            fitInitialControl(data, "exposure", exposureRange);
+            fitInitialControl(data, "gain", gainRange);
+            fitInitialControl(data, "offset", offsetRange);
         }
         double exposure = data.getDouble("exposure");
         int settingsRet = call("SetQHYCCDParam(EXPOSURE/GAIN/OFFSET)", () -> camera.applyParameters(
@@ -1533,9 +1648,13 @@ public class CaptureService extends Service {
                 initialTrialDeadline = 0;
                 if (stop("first_frame_trial")) {
                     trialPassed = true;
-                    raw16Available = Raw16Samples.available(profile.knowsRaw16Layout(capabilities.model()),
-                            Boolean.TRUE.equals(capabilities.raw16().value()), false, true, monochrome());
+                    refreshRaw16Availability();
+                    if (raw16Available) restoreLastFlat(capabilities.id());
                     diagnostic("trial_first_frame", "ok", result, now - started, "valid_raw8");
+                    diagnostic("trial_raw16_eligibility", raw16Available ? "ok" : "unavailable",
+                            null, 0, "sdk_raw16=" + capabilities.raw16().value()
+                                    + " sensor=" + capabilities.color()
+                                    + " bayer=" + (hasDetectedBayer() ? detectedBayer.outputName() : "none"));
                     state(AppText.get(R.string.trial_passed), true);
                     if (!reply(TRIAL_PASSED, new Bundle())) disconnect();
                 }
@@ -1578,13 +1697,17 @@ public class CaptureService extends Service {
     }
 
     private boolean allocationFits(FrameFormat format, long sdkBytes) {
+        return allocationFits(format, sdkBytes, 0);
+    }
+
+    private boolean allocationFits(FrameFormat format, long sdkBytes, long pendingBytes) {
         if (previewLayout == null) return false;
         var manager = getSystemService(ActivityManager.class);
         var memory = new ActivityManager.MemoryInfo();
         if (manager != null) manager.getMemoryInfo(memory);
         var process = new Debug.MemoryInfo();
         Debug.getMemoryInfo(process);
-        long retained = (buffer == null ? 0L : buffer.capacity())
+        long retained = pendingBytes + (buffer == null ? 0L : buffer.capacity())
                 + (latestRaw == null ? 0L : latestRaw.capacity())
                 + (debayerPreview == null ? 0L : debayerPreview.allocatedBytes());
         memoryBudget = CaptureMemoryBudget.assess(format.width(), format.height(), format.bits(), format.channels(),
@@ -1645,7 +1768,7 @@ public class CaptureService extends Service {
 
     private void applyZoom(Bundle data) {
         long revision = data.getLong("zoomRevision");
-        if (live && !stalled && !detached && data.getLong("trial") == trial && usesHalfPreview()
+        if ((live || serLive()) && !stalled && !detached && data.getLong("trial") == trial && usesHalfPreview()
                 && revision > zoomRevision
                 && PreviewLease.matches(data.getLong(FORMAT_GENERATION), previewLease.generation())) {
             updateViewport(data);
@@ -1710,6 +1833,20 @@ public class CaptureService extends Service {
 
     private void previewFrame(ByteBuffer raw, boolean cached) {
         if (crop == null) return;
+        if (live && flatDisplay && flatMaster != null && flatMaster.matches(flatKey())) {
+            if (flatPreviewBuffer == null || flatPreviewBuffer.capacity() < configuredFormat.payloadBytes()) {
+                try {
+                    flatPreviewBuffer = ByteBuffer.allocateDirect(configuredFormat.payloadBytes());
+                } catch (OutOfMemoryError e) {
+                    flatDisplay = false;
+                    flatResult = AppText.get(R.string.flat_mem);
+                    publishSaving();
+                    return;
+                }
+            }
+            flatPreviewApplier().display8(raw, flatPreviewBuffer);
+            raw = flatPreviewBuffer;
+        }
         boolean half = usesHalfPreview();
         boolean zoom = half;
         boolean checkRaw = half && verifyGamma;
@@ -1811,14 +1948,365 @@ public class CaptureService extends Service {
         return gammaCrc.getValue();
     }
 
+    private Ser16 ser;
+    private Ser16 closingDriveWriter;
+    private boolean serFlatActive;
+    private Flat16 flatMaster;
+    private String flatCalibrationFile = "";
+    private boolean flatDisplay;
+    private String flatCameraId = "";
+    private static final String FLAT_ENABLED = "apply_last_flat";
+
+    private AtomicFile lastFlatFile() {
+        String file = trialCamera ? "last-flat-" + java.util.UUID.nameUUIDFromBytes(
+                flatCameraId.getBytes(java.nio.charset.StandardCharsets.UTF_8)) + ".v1" : "last-flat.v1";
+        return new AtomicFile(new File(getNoBackupFilesDir(), file));
+    }
+
+    private String flatEnabledKey() {
+        return trialCamera ? FLAT_ENABLED + ":" + flatCameraId : FLAT_ENABLED;
+    }
+
+    private android.content.SharedPreferences flatPrefs() {
+        return getSharedPreferences("flat_reuse", MODE_PRIVATE);
+    }
+
+    private void restoreLastFlat(String sdkId) {
+        if (sdkId == null || sdkId.isBlank()) return;
+        flatCameraId = device.getVendorId() + ":" + device.getProductId() + ":" + sdkId;
+        try (var in = new BufferedInputStream(lastFlatFile().openRead())) {
+            Flat16.Cached last = Flat16.load(in, flatCameraId);
+            if (last == null) return;
+            flatMaster = last.master();
+            flatCalibrationFile = last.png();
+            flatDisplay = flatPrefs().getBoolean(flatEnabledKey(), false);
+            flatResult = AppText.get(R.string.flat_restored);
+            log.add("FLAT16_RESTORED enabled=" + flatDisplay);
+        } catch (FileNotFoundException missing) {
+            // Nothing has been captured in this version yet.
+        } catch (IOException | RuntimeException | OutOfMemoryError invalid) {
+            log.add("FLAT16_RESTORE_FAILED " + invalid.getClass().getSimpleName());
+        }
+    }
+
+    private boolean persistLastFlat(Flat16 master, String cameraId, String png) {
+        if (cameraId.isEmpty()) return false;
+        AtomicFile cache = lastFlatFile();
+        FileOutputStream out = null;
+        try {
+            out = cache.startWrite();
+            master.save(out, cameraId, png);
+            cache.finishWrite(out);
+            return true;
+        } catch (IOException | RuntimeException | OutOfMemoryError failure) {
+            if (out != null) cache.failWrite(out);
+            cache.delete(); // Never automatically use the older flat after a failed replacement.
+            log.add("FLAT16_CACHE_FAILED " + failure.getClass().getSimpleName());
+            return false;
+        }
+    }
+    private Flat16.Applier flatDisplayApplier;
+    private ByteBuffer flatPreviewBuffer;
+    private String flatDrive = "";
+
+    private Flat16.Applier flatPreviewApplier() {
+        if (flatDisplayApplier == null) flatDisplayApplier = flatMaster.new Applier();
+        return flatDisplayApplier;
+    }
+
+    private void setFlatDisplay(boolean enabled) {
+        if (ser != null || flatMaster == null || !flatMaster.matches(flatKey())) return;
+        flatDisplay = enabled;
+        if (!flatPrefs().edit().putBoolean(flatEnabledKey(), enabled).commit())
+            log.add("FLAT16_TOGGLE_STORE_FAILED");
+        publishSaving();
+        if (debayerPreview != null) debayerPreview.resetFrame();
+        if (live && previousSize > 0) {
+            zoomDirty = true;
+            renderPendingZoom();
+        }
+    }
+    private Flat16.Stack flatStack;
+    private int flatWarmup;
+    private long flatPreviousCrc;
+    private String flatResult = "";
+
+    private int serColor() {
+        if (monochrome()) return 0;
+        if (configuredFormat.bayer() == null) return -1;
+        return switch (configuredFormat.bayer()) {
+            case RGGB -> 8;
+            case GRBG -> 9;
+            case GBRG -> 10;
+            case BGGR -> 11;
+        };
+    }
+
+    private Flat16.Key flatKey() {
+        if (!raw16Available || configuredFormat == null
+                || configuredFormat.roi() == null || configuredFormat.readMode() == null
+                || (long)w * h > Flat16.MAX_PIXELS) return null;
+        int color = serColor();
+        if (color < 0) return null;
+        FrameFormat.Rect roi = configuredFormat.roi();
+        return new Flat16.Key(w, h, roi.x(), roi.y(), configuredFormat.binX(), configuredFormat.binY(),
+                configuredFormat.readMode(), color);
+    }
+
+    private void writeFlatState(Bundle data) {
+        Flat16.Key key = flatKey();
+        boolean ready = key != null && flatMaster != null && flatMaster.matches(key);
+        data.putBoolean("flatAvailable", key != null);
+        data.putBoolean("flatReady", ready);
+        data.putBoolean("flatChecked", ready && flatDisplay);
+        data.putBoolean("serFlatActive", serFlatActive);
+        data.putString("flatResult", flatMaster != null && !ready && !saving.get()
+                ? AppText.get(R.string.flat_mismatch)
+                : !flatResult.isEmpty() ? flatResult
+                : AppText.get(trialPassed && !raw16Available ? R.string.trial_raw16_unavailable
+                            : ready ? R.string.flat_ready : R.string.flat_idle));
+    }
+
+    private void setupFlat(Bundle data) {
+        Flat16.Key key = flatKey();
+        String drive = data.getString("serTree", "");
+        if (key == null || drive.isEmpty()) {
+            flatResult = AppText.get(key == null ? R.string.flat_format : R.string.flat_drive_required);
+            publishSaving();
+            return;
+        }
+        try {
+            flatStack = new Flat16.Stack(key);
+        } catch (OutOfMemoryError e) {
+            flatResult = AppText.get(R.string.flat_mem);
+            publishSaving();
+            return;
+        }
+        flatDrive = drive;
+        log.add("FLAT16_REQUEST key=" + key + " exposureUs=" + liveExposureUs
+                + " gain=" + liveGain + " offset=" + liveOffset);
+        flatWarmup = 2;
+        flatPreviousCrc = -1;
+        pendingStillDrive = "";
+        flatResult = AppText.get(R.string.flat_progress, 0);
+        saving.set(true);
+        publishSaving();
+        startStill(data);
+    }
+
+    private void readFlat(boolean valid, int ret) {
+        String failure = "";
+        if (ret == 0 && !valid && (!trialCamera || stillAcceptedFrame)) {
+            failure = AppText.get(R.string.flat_format);
+        } else if (valid && flatWarmup > 0) {
+            flatWarmup--;
+        } else if (valid) {
+            try {
+                long crc = FrameDiagnostics.crc32(stillBuffer, stillFormat.payloadBytes());
+                if (crc != flatPreviousCrc) {
+                    flatStack.add(stillBuffer);
+                    flatPreviousCrc = crc;
+                    int count = flatStack.count;
+                    if (count == Flat16.FRAMES) {
+                        Flat16 candidate = flatStack.buildFlat();
+                        byte[] mosaic = flatStack.averageRaw();
+                        log.add("FLAT16_OK frames=" + count + " key=" + flatStack.key
+                                + " exposureUs=" + stillResume.getDouble("exposure") + " pedestal=not_subtracted");
+                        exportFlat(candidate, mosaic, stillFormat, flatStack.key.pattern(), flatDrive);
+                        finishStill(null, "");
+                        return;
+                    }
+                    flatResult = AppText.get(R.string.flat_progress, count);
+                    stillDeadline = SystemClock.elapsedRealtime() + exposureTimeout(stillResume.getDouble("exposure"));
+                    publishSaving();
+                }
+            } catch (Flat16.Rejected e) {
+                int message = switch (e.problem) {
+                    case FLAT_DIM -> R.string.flat_dim;
+                    case FLAT_CLIPPED -> R.string.flat_clip;
+                    case FLAT_UNEVEN -> R.string.flat_uneven;
+                    case LIGHT_CHANGED -> R.string.flat_unstable;
+                };
+                failure = AppText.get(message);
+            } catch (OutOfMemoryError e) {
+                failure = AppText.get(R.string.flat_mem);
+            }
+        }
+        if (failure.isEmpty() && SystemClock.elapsedRealtime() >= stillDeadline)
+            failure = AppText.get(R.string.flat_frames);
+        if (!failure.isEmpty()) finishStill(null, failure);
+        else worker.postDelayed(stillPoll, valid ? 0 : RETRY_MS);
+    }
+    private void exportFlat(Flat16 candidate, byte[] mosaic, FrameFormat format, int color, String drive) {
+        var when = Instant.now();
+        var zone = java.time.ZoneId.systemDefault();
+        String day = CaptureSaveLayout.folder(when, zone);
+        String pattern = switch (color) {
+            case 8 -> "RGGB"; case 9 -> "GRBG"; case 10 -> "GBRG"; case 11 -> "BGGR"; default -> "MONO";
+        };
+        String name = "FLAT_" + when.toEpochMilli() + "_" + pattern + "_" + format.width()
+                + "x" + format.height() + "_RAW16_" + Flat16.FRAMES + "avg.png";
+        flatResult = AppText.get(R.string.flat_saving);
+        String cameraId = flatCameraId;
+        boolean wasEnabled = flatDisplay;
+        Thread writer = new Thread(() -> {
+            boolean saved = false;
+            try {
+                new SerTree(getContentResolver(), android.net.Uri.parse(drive), day, "flat")
+                        .writeFlat(name, mosaic, format);
+                saved = true;
+            } catch (java.io.IOException | RuntimeException | OutOfMemoryError e) {
+                log.add("FLAT16_EXPORT_FAILED " + e.getClass().getSimpleName() + " " + e.getMessage());
+            }
+            boolean ok = saved;
+            String png = ok ? day + "/flat/" + name : "";
+            boolean stateSaved = flatPrefs().edit().putBoolean(flatEnabledKey(), wasEnabled).commit();
+            boolean retained = persistLastFlat(candidate, cameraId, png) && stateSaved;
+            worker.post(() -> {
+                writerActive = false;
+                saving.set(false);
+                if (retiring) return;
+                if (terminalAfterWrite != null) {
+                    retire(terminalAfterWrite);
+                } else if (disconnecting) {
+                    retire(AppText.get(R.string.capture_ended));
+                } else {
+                    flatMaster = candidate;
+                    flatCalibrationFile = png;
+                    flatDisplayApplier = null;
+                    if (debayerPreview != null) debayerPreview.resetFrame();
+                    flatResult = ok ? AppText.get(R.string.flat_saved, flatCalibrationFile)
+                            : AppText.get(R.string.flat_unsaved_usable);
+                    if (!retained) flatResult += " " + AppText.get(R.string.flat_reuse_failed);
+                    if (ok) log.add("FLAT16_EXPORT_OK " + flatCalibrationFile);
+                    log.add("FLAT16_READY match=" + candidate.matches(flatKey()) + " pngSaved=" + ok
+                            + " current=" + flatKey());
+                    publishSaving();
+                }
+            });
+        }, "Flat16-SSD");
+        writer.start();
+        writerActive = true;
+        publishSaving();
+    }
+
+    private boolean displayRecordingFrame() {
+        if (serFlatActive && flatMaster != null) {
+            flatPreviewApplier().display16(stillBuffer, buffer, serRange.shift);
+            return true;
+        }
+        return DebayerPreview.display16(stillBuffer, buffer, w * h, serRange.shift);
+    }
+
+    private boolean serLive() { return ser != null && stillLive && !retiring; }
+    private long serCrc;
+    private int serDuplicates, lastSerWritten;
+    private long nextSerStatus;
+    private final CaptureSaveLayout.CaptureFps serCaptureFps = new CaptureSaveLayout.CaptureFps();
+    private String pendingStillDrive = "";
+    private SerRange serRange;
+
+    private SerRecordingInfo.Settings recordedSettings() {
+        return new SerRecordingInfo.Settings(liveExposureUs, liveGain, liveOffset, traffic);
+    }
+
+    private String closeSer() {
+        if (ser == null) return "";
+        ser.repeats(serDuplicates);
+        String result = ser.stop() + " / repeat " + serDuplicates;
+        if (ser.settingsFailed) result += " / " + AppText.get(R.string.ser_settings_write_failed);
+        if (ser.writerRunning()) closingDriveWriter = ser;
+        ser = null;
+        serFlatActive = false;
+        log.add(result);
+        return result;
+    }
+
     private void requestSave(Bundle data) {
+        if (data.getBoolean("serStop")) {
+            if (ser != null && stillLive) finishStill(null, "");
+            else publishSaving();
+            return;
+        }
         int bits = data.getInt("saveBits");
+        if (closingDriveWriter != null) {
+            if (closingDriveWriter.writerRunning()) {
+                publishSaving();
+                notice(AppText.get(R.string.ssd_remove_busy));
+                return;
+            }
+            closingDriveWriter = null;
+        }
         if (!canCapture() || (bits != 8 && (bits != 16 || !raw16Available))
                 || !PreviewLease.matches(data.getLong(FORMAT_GENERATION), previewLease.generation())) {
             log.add("SAVE_REJECT bits=" + bits + " generation=" + generation);
             publishSaving();
+            if (data.getBoolean("serStart")) notice(AppText.get(!raw16Available ? R.string.ser_raw16_required
+                    : saving.get() ? R.string.ser_capture_busy : R.string.ser_live_required));
             return;
         }
+        if (trialCamera && bits == 16) {
+            FrameFormat candidate = raw16Format();
+            long pixels = (long) w * h;
+            long extra = data.getBoolean("serStart") ? pixels * 6
+                    : data.getBoolean("flatCapture") ? pixels * 8 : 0;
+            if (candidate == null || !allocationFits(candidate, candidate.payloadBytes(), extra)) {
+                String reason = AppText.get(R.string.trial_raw16_memory);
+                if (data.getBoolean("flatCapture")) flatResult = reason;
+                publishSaving();
+                notice(reason);
+                return;
+            }
+        }
+        if (bits == 16 && data.getBoolean("flatCapture")) {
+            setupFlat(data);
+            return;
+        }
+        String tree = data.getString("serTree", "");
+        if (tree.isEmpty()) {
+            publishSaving();
+            notice(AppText.get(R.string.capture_drive_required));
+            return;
+        }
+        if (bits == 16 && data.getBoolean("serStart")) {
+            int color = serColor();
+            if (color < 0) {
+                notice("SER16: Bayer配列不明");
+                publishSaving();
+                return;
+            }
+
+            boolean applyFlat = data.getBoolean("applyFlat");
+            if (applyFlat && (flatMaster == null || !flatMaster.matches(flatKey()))) {
+                flatResult = AppText.get(R.string.flat_mismatch);
+                publishSaving();
+                notice(flatResult);
+                return;
+            }
+            try {
+                Instant now = Instant.now();
+                var zone = java.time.ZoneId.systemDefault();
+                String day = CaptureSaveLayout.folder(now, zone);
+                FrameFormat.Rect roi = configuredFormat.roi();
+                Integer readMode = configuredFormat.readMode();
+                SerRecordingInfo info = new SerRecordingInfo(now, zone, AppText.get(R.string.release_version),
+                        capabilities.model(), applyFlat ? flatCalibrationFile : "", applyFlat,
+                        roi.x(), roi.y(), configuredFormat.binX(), configuredFormat.binY(),
+                        readMode == null ? -1 : readMode, recordedSettings());
+                ser = new Ser16(new SerTree(getContentResolver(), android.net.Uri.parse(tree), day),
+                        w, h, color, applyFlat ? flatMaster : null, info);
+                serFlatActive = applyFlat;
+                nextSerStatus = 0;
+                serRange = new SerRange();
+                log.add("SER16 driveDay=" + day + " file=" + ser.filename() + " ColorID=" + color);
+            } catch (java.io.IOException | RuntimeException | OutOfMemoryError e) {
+                publishSaving();
+                log.add("SER_START_FAILED " + e);
+                notice(AppText.get(e instanceof OutOfMemoryError ? R.string.ser_memory_error : R.string.ser_drive_error));
+                return;
+            }
+        }
+        pendingStillDrive = ser == null ? tree : "";
         log.add("SAVE_REQUEST bits=" + bits + " trial=" + trial + " roi=" + configuredFormat.roi());
         saving.set(true);
         publishSaving();
@@ -1833,6 +2321,8 @@ public class CaptureService extends Service {
     private void publishSaving() {
         Bundle saved = new Bundle();
         saved.putBoolean("roiSaving", saving.get());
+        saved.putBoolean("serRecording", ser != null);
+        writeFlatState(saved);
         reply(ROI_SAVING, saved);
     }
 
@@ -1861,7 +2351,14 @@ public class CaptureService extends Service {
 
     private void writeFrame(byte[] pixels, FrameFormat format, FrameFiles.Capture shot) {
         long writeAt = SystemClock.elapsedRealtime();
-        FrameFiles.save(this, pixels, format, shot, log::addAsync, result -> worker.post(() -> {
+        String tree = pendingStillDrive;
+        pendingStillDrive = "";
+        FrameFiles.DriveExport drive = (id, raw, png, marker) -> {
+            String day = CaptureSaveLayout.folder(shot.utc(), java.time.ZoneId.systemDefault());
+            new SerTree(getContentResolver(), android.net.Uri.parse(tree), day).copyStill(id, raw, png, marker);
+            return day;
+        };
+        FrameFiles.save(this, pixels, format, shot, log::addAsync, drive, result -> worker.post(() -> {
             writerActive = false;
             saving.set(false);
             Bundle saved = new Bundle();
@@ -1887,9 +2384,20 @@ public class CaptureService extends Service {
     }
 
     private String saveMessage(FrameFiles.Result result) {
+        if (!result.driveError().isEmpty())
+            return AppText.get(R.string.capture_drive_export_failed, result.driveError());
+        if (!result.driveFolder().isEmpty())
+            return AppText.get(R.string.capture_drive_saved, result.driveFolder(), result.id());
         if (result.complete()) return AppText.get(R.string.save_success_path, result.id());
         log.addAsync(result.message());
         return AppText.get(R.string.save_failed);
+    }
+
+    private FrameFormat raw16Format() {
+        if (configuredFormat == null) return null;
+        return FrameFormat.packed(w, h, 16, 1, configuredFormat.roi(),
+                configuredFormat.binX(), configuredFormat.binY(), configuredFormat.bayer(),
+                configuredFormat.bayerBasis(), configuredFormat.readMode());
     }
 
     private void startStill(Bundle display) {
@@ -1910,9 +2418,18 @@ public class CaptureService extends Service {
             finishStill(null, AppText.get(R.string.raw16_config_failed));
             return;
         }
-        stillFormat = FrameFormat.packed(w, h, 16, 1, configuredFormat.roi(),
-                configuredFormat.binX(), configuredFormat.binY(), configuredFormat.bayer(),
-                configuredFormat.bayerBasis(), configuredFormat.readMode());
+        if (trialCamera) {
+            int colorFlag = camera.controlAvailable(59); // CAM_IS_COLOR
+            int bayerFlag = monochrome() ? 0 : camera.controlAvailable(20); // CAM_COLOR
+            if (!Raw16Samples.trialLayoutUnchanged(monochrome(),
+                    detectedBayer == null ? null : detectedBayer.sensor(), colorFlag, bayerFlag)) {
+                diagnostic("trial_raw16_layout", "blocked", null, 0,
+                        "color=" + colorFlag + " bayer=" + bayerFlag);
+                finishStill(null, AppText.get(R.string.trial_raw16_layout));
+                return;
+            }
+        }
+        stillFormat = raw16Format();
         long length = camera.getMemoryLength();
         if (stillFormat == null || !stillFormat.allowsStillSdkBytes(length) || !allocationFits(stillFormat, length)) {
             finishStill(null, AppText.get(R.string.raw16_buffer_invalid) + length);
@@ -1939,7 +2456,29 @@ public class CaptureService extends Service {
             abandon("RAW16 Begin failed; SDK state uncertain");
             return;
         }
+        stillAcceptedFrame = false;
         stillLive = true;
+        if (ser != null) {
+            serCrc = -1;
+            serDuplicates = lastSerWritten = 0;
+            started = lastSample = SystemClock.elapsedRealtime();
+            serCaptureFps.reset();
+            lastCpu = Process.getElapsedCpuTime();
+            lastWorkerCpuNs = Debug.threadCpuTimeNanos();
+            lastSuccess = successes = failures = badFormat = consecutive = lastOk = lastFailures = 0;
+            lastError = 0;
+            displayFps = 0;
+            liveTiming.reset();
+            stillFrameStats.reset();
+            if (histogram != null) {
+                histogram.visibility(histogramVisible, histogramEpoch);
+                histogram.start();
+            }
+            sendLiveControlInfo();
+            state("SER16 LIVE", true);
+            worker.removeCallbacks(sample);
+            worker.postDelayed(sample, 1000);
+        }
         publishDiagnosticFrames();
         stillTrial = SystemClock.elapsedRealtimeNanos();
         stillDeadline = SystemClock.elapsedRealtime() + exposureTimeout(stillResume.getDouble("exposure"));
@@ -1952,14 +2491,84 @@ public class CaptureService extends Service {
             abandon("USB detached before RAW16 read");
             return;
         }
+        long callStart = SystemClock.elapsedRealtimeNanos();
         int ret = camera.getLiveFrame(stillBuffer, stillMetadata);
+        long callEnd = SystemClock.elapsedRealtimeNanos();
         boolean valid = ret == 0 && stillFormat.matches(stillMetadata);
-        stillFrameStats.record(ret, valid, SystemClock.elapsedRealtimeNanos());
+        stillFrameStats.record(ret, valid, callEnd);
+        if (serLive()) {
+            liveTiming.recordCall(callEnd - callStart, callEnd, ret, valid);
+            if (valid) {
+                lastSuccess = SystemClock.elapsedRealtime();
+                consecutive = 0;
+            } else {
+                failures++;
+                consecutive++;
+                lastError = ret;
+                if (ret == 0) badFormat++;
+            }
+        }
         if (!present()) {
             abandon("USB detached during RAW16 read");
             return;
         }
         if (disconnectRequested) return;
+        if (trialCamera && valid && !stillAcceptedFrame) {
+            diagnostic("trial_raw16_first_frame", "ok", ret, SystemClock.elapsedRealtime() - stillStarted,
+                    Arrays.toString(stillMetadata));
+        }
+        if (trialCamera && stillAcceptedFrame && ret == 0 && !valid) {
+            diagnostic("trial_raw16_layout", "blocked", ret, 0, Arrays.toString(stillMetadata));
+            finishStill(null, AppText.get(R.string.trial_raw16_layout));
+            return;
+        }
+        if (valid) stillAcceptedFrame = true;
+        if (flatStack != null) {
+            readFlat(valid, ret);
+            return;
+        }
+        if (ser != null && !ser.error.isEmpty()) {
+            finishStill(null, "SSD");
+            return;
+        }
+        if (valid && ser != null) {
+            Instant acquired = Instant.now();
+            long crc = FrameDiagnostics.crc32(stillBuffer, stillFormat.payloadBytes());
+            if (crc == serCrc) serDuplicates++;
+            serCrc = crc;
+            ser.offer(stillBuffer, acquired);
+            // Reuse the monotonic time already sampled at the end of this SDK frame read.
+            serCaptureFps.record(callEnd);
+            successes++;
+            if (!previewLease.inFlight() && preview != null) {
+                buffer.clear();
+                if (serRange.samples < 8 || SystemClock.elapsedRealtime() >= nextSerStatus) {
+                    serRange.observe(stillBuffer, w * h);
+                    log.add("SER16_RANGE peak=" + serRange.peak + " mask=" + Integer.toHexString(serRange.mask)
+                            + " p999=" + serRange.p999 + " shift=" + serRange.shift);
+                }
+                if (displayRecordingFrame()) {
+                    long previewNow = SystemClock.elapsedRealtime();
+                    if (histogram != null && histogram.due(previewNow)) collectHistogram(previewNow);
+                    if (usesHalfPreview()) cacheLatestRaw(w*h);
+                    if (debayerPreview != null) debayerPreview.resetFrame();
+                    previewFrame(buffer, false);
+                }
+            }
+            long now = SystemClock.elapsedRealtime();
+            if (now >= nextSerStatus) {
+                log.add("SER16_FRAME crc=" + serCrc + " seq=" + successes + " pending=" + previewLease.inFlight());
+                int written = ser.written;
+                double fps = serCaptureFps.fps();
+                notice(String.format(Locale.ROOT, "SER16 REC %d frames / drop %d / repeat %d / fps %.1f",
+                        written, ser.dropped, serDuplicates, fps));
+
+                nextSerStatus = now + 500;
+            }
+            stillDeadline = now + exposureTimeout(stillResume.getDouble("exposure"));
+            worker.post(stillPoll);
+            return;
+        }
         if (valid) {
             diagnosticSettings.sdkReadback("transfer_bits", stillMetadata[2], 0L,
                     "GetQHYCCDLiveFrame", SystemClock.elapsedRealtime());
@@ -1986,6 +2595,7 @@ public class CaptureService extends Service {
     }
 
     private boolean stopStill(String cause) {
+        if (ser != null) worker.removeCallbacks(sample);
         worker.removeCallbacks(stillPoll);
         if (!stillLive) return true;
         stillLive = false;
@@ -2010,6 +2620,19 @@ public class CaptureService extends Service {
         if (retiring || terminalAfterWrite != null) return;
         Instant acquired = Instant.now();
         if (!stopStill("capture")) return;
+        boolean calibration = flatStack != null;
+        if (calibration) {
+            flatStack = null;
+            if (!error.isEmpty()) {
+                flatResult = error;
+                log.add("FLAT16_FAILED " + error);
+            }
+        }
+        String recording = closeSer();
+        if ((calibration && !writerActive) || !recording.isEmpty()) {
+            saving.set(false);
+            publishSaving();
+        }
         releaseStill();
         Bundle resume = stillResume;
         stillResume = null;
@@ -2044,6 +2667,7 @@ public class CaptureService extends Service {
             return;
         }
         begin(resume);
+        if (!recording.isEmpty()) notice(recording + " " + error);
     }
 
     private boolean restoreParameters(Bundle data, String phase) {
@@ -2053,6 +2677,12 @@ public class CaptureService extends Service {
         recordParameterBatch(data, ret, phase);
         if (ret != 0 || !present() || disconnectRequested) return false;
         return ensureTraffic(phase);
+    }
+
+    private static void fitInitialControl(Bundle data, String key, SdkControlRange range) {
+        double value = data.getDouble(key, Double.NaN);
+        if (range != null && Double.isFinite(value) && !range.contains(value))
+            data.putDouble(key, range.snap(value));
     }
 
     private void fitTrialSetting(Bundle data, String key, SdkControlRange range) {
@@ -2079,8 +2709,8 @@ public class CaptureService extends Service {
     }
 
     private void sample() {
-        if (!live || retiring) return;
-        emitMetrics("sample");
+        if (retiring || (!live && !serLive())) return;
+        emitMetrics(serLive() ? "SER16" : "sample");
         worker.postDelayed(sample, 1000);
     }
 
@@ -2103,15 +2733,26 @@ public class CaptureService extends Service {
         double sdkFps = (successes - lastOk) * 1000 / interval;
         long latest = lastSuccess == 0 ? -1 : lastSuccess - started;
         double cpuPct = 100 * (cpu - lastCpu) / interval;
+        boolean recording = serLive();
         String summary = String.format(Locale.ROOT,
                 AppText.get(R.string.metrics_base)
                 + AppText.get(R.string.metrics_extra)
-                + " %dx%d/8bit/%dch buffer=%d CPU=%.1f%% %s fd=%d sdkCallMaxUs=%d %s",
+                + " %dx%d/%dbit/%dch buffer=%d CPU=%.1f%% %s fd=%d sdkCallMaxUs=%d %s",
                 trial, phase, traffic, sdkFps, displayFps, successes, failures,
                 failures - lastFailures, consecutive, badFormat, lastError,
-                now - (lastSuccess == 0 ? started : lastSuccess), latest, w, h, channels,
-                bufferSize, cpuPct, memoryLine, fd, perf.maxCallNs() / 1000,
+                now - (lastSuccess == 0 ? started : lastSuccess), latest, w, h,
+                recording ? 16 : 8, recording ? 1 : channels,
+                recording ? stillBuffer.capacity() : bufferSize, cpuPct, memoryLine, fd, perf.maxCallNs() / 1000,
                 stalled ? "STALL" : "");
+        if (recording) {
+            int written = ser.written;
+            double rate = (written - lastSerWritten) * 1000.0 / interval;
+            lastSerWritten = written;
+            summary = String.format(Locale.ROOT,
+                    "SER16 %.1fs  REC %d  %.2f fps  %.1f MB/s  drop %d  repeat %d%n",
+                    (now - started) / 1000.0, written, rate, rate * stillFormat.payloadBytes() / 1e6,
+                    ser.dropped, serDuplicates) + summary;
+        }
         log.add(summary + " perfWindowMs=" + (now - lastSample) + " workerCpuUs=" + (workerCpuNs - lastWorkerCpuNs) / 1000
                 + " sdkCalls=" + perf.calls() + " sdkRet0=" + perf.returnedZero() + " sdkValid=" + perf.validFrames()
                 + " sdkRetFail=" + (perf.calls() - perf.returnedZero()) + " sdkCallAvgUs=" + perf.avgCallNs() / 1000
@@ -2138,7 +2779,8 @@ public class CaptureService extends Service {
         counts.putLong("acquired_frames", successes);
         counts.putLong("consecutive_frame_errors", consecutive);
         if (latest >= 0) counts.putLong("last_frame_elapsed_ms", latest);
-        counts.putBundle("frame_polling", DiagnosticSnapshot.pack(liveFrameStats.snapshot(stalled)));
+        if (recording) counts.putBundle("raw16_frame_polling", DiagnosticSnapshot.pack(stillFrameStats.snapshot(false)));
+        else counts.putBundle("frame_polling", DiagnosticSnapshot.pack(liveFrameStats.snapshot(stalled)));
         reply(DIAGNOSTIC_VALUES, counts);
         lastSample = now;
         lastCpu = cpu;
@@ -2249,6 +2891,7 @@ public class CaptureService extends Service {
     private void retire(String reason, String message) {
         if (retiring) return;
         retiring = true;
+        closeSer();
         live = false;
         if (!bootOnly()) {
             if (histogram != null) histogram.stop();
@@ -2370,12 +3013,13 @@ public class CaptureService extends Service {
     private void state(String text, boolean interactive) {
         Bundle data = new Bundle();
         data.putString("text", text);
-        data.putBoolean("live", live || (trafficChange != null && "B".equals(trafficChange.method)));
+        data.putBoolean("live", live || serLive() || (trafficChange != null && "B".equals(trafficChange.method)));
         data.putBoolean("stalled", stalled);
         data.putString("diagnosticCaptureStatus", diagnosticCaptureStatus());
         data.putBoolean("interactive", interactive);
         data.putBoolean("roiSaving", saving.get());
         data.putBoolean("raw16Available", raw16Available);
+        writeFlatState(data);
         data.putDouble("traffic", traffic);
         data.putDouble("trafficMin", ranges[3]);
         data.putDouble("trafficMax", ranges[4]);
@@ -2384,7 +3028,7 @@ public class CaptureService extends Service {
         data.putInt("trafficTarget", trafficTarget);
         data.putBoolean("trafficReady", trafficReady);
         data.putLong("trial", trial);
-        if (live && previewGamma != null) writeTone(data, previewGamma.settings());
+        if ((live || serLive()) && previewGamma != null) writeTone(data, previewGamma.settings());
         data.putBoolean("bayerAvailable", usesHalfPreview() && hasDetectedBayer());
         data.putBoolean("monochrome", monochrome());
         data.putBoolean("offsetAvailable", baselineCamera());

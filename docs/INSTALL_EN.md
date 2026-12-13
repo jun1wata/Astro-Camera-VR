@@ -10,7 +10,9 @@ The Installer downloads the finished, signed APK and fetches Google’s official
 
 ## 2. Download the Windows Installer
 
-**[Download the Windows Installer (.exe)](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · Free · About 87 KB
+**[Download Windows Installer 1.0.8.0 (.exe)](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · Free · About 87 KB
+
+**Use Installer 1.0.8.0 above for v71 (v0.2.10.31).** Older installers cannot fetch v71. [Release](https://github.com/jun1wata/Astro-Camera-VR/releases/tag/v0.2.10.31)
 
 For a normal installation, all you need to download is **Astro-Camera-VR-Installer.exe**. On GitHub, **Code → Download ZIP** downloads the source code. Use the Installer EXE to install the app.
 
@@ -35,7 +37,7 @@ The Windows EXE has no Authenticode signature. If SmartScreen or another securit
 
 ## 4. APK downloads, updates, and existing data
 
-**Download APK Only** downloads and verifies the APK without connecting Quest. **Show APK** opens its location. If you already know how to install with ADB, you can download the same officially signed **Astro-Camera-VR_v0.2.9.2.apk** directly from Releases. Verify its SHA-256 before installing.
+**Download APK Only** downloads and verifies the APK without connecting Quest. **Show APK** opens its location. If you already know how to install with ADB, you can download the same officially signed [Astro-Camera-VR_v0.2.10.31.apk](https://github.com/jun1wata/Astro-Camera-VR/releases/download/v0.2.10.31/Astro-Camera-VR_v0.2.10.31.apk) directly from Releases. Verify its SHA-256 before installing.
 
 Disconnect the camera, connect Quest to the PC, and select **Update**. A newer version with the same official signing certificate updates the installed app in place. If the exact same version is already installed, the Installer reports that it is current and skips the update. Switching from a differently signed development or test build may require replacing the existing app. Back up your settings and saved images first, and cancel if you are unsure. The Installer asks for confirmation before removing the existing app.
 

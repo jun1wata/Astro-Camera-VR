@@ -18,6 +18,10 @@ def outputs(profiles):
     cpp = []
     xml = []
     usb_keys = set()
+    inventory = json.loads((ROOT / "config/qhy-ram-firmware-inventory.json").read_text(encoding="utf-8"))
+    sdk_lock = json.loads((ROOT / "config/qhy-sdk.json").read_text(encoding="utf-8"))
+    if inventory["runtimeVersion"] != sdk_lock["runtimeVersion"] or inventory["archiveSha256"] != sdk_lock["zipSha256"]:
+        raise ValueError("QHY RAM inventory must match the packaged SDK lock")
     for row in profiles:
         for key in ("vendor", "sdkVersion", "family", "confidence", "fwSymbol", "reason"):
             if not re.fullmatch(r"[\w.]+", row[key], re.ASCII):
@@ -44,10 +48,16 @@ def outputs(profiles):
             if (vendor, pid) in usb_keys:
                 raise ValueError("Duplicate or overlapping USB role")
             usb_keys.add((vendor, pid))
-        if (policy["normal"] or policy["ramTransfer"] or policy["attach"]) and (
-                not row["hardwareVerified"] or row["confidence"] != "A"):
-            raise ValueError("Normal connections require verified hardware evidence")
+        verified = row["hardwareVerified"] and row["confidence"] == "A"
+        if (policy["normal"] or policy["attach"]) and not verified:
+            raise ValueError("Normal or automatic connections require verified hardware evidence")
         ram_boot = policy["ramTransfer"]
+        payload = inventory["payloads"].get(row["fwSymbol"], {})
+        if ram_boot and (not payload.get("fdReferences") or not payload.get("bytes")):
+            raise ValueError("RAM boot requires a corresponding payload in the locked SDK")
+        if ram_boot and not verified and (row["reason"] != "experimental_ram_live"
+                or row["confidence"] != "B" or not policy["live"] or not row["sdkModels"]):
+            raise ValueError("Unverified RAM boot requires a named experimental LIVE profile")
         models = row["sdkModels"]
         if len({model.casefold() for model in models}) != len(models) or any(
                 not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._+()-]{0,79}", model)

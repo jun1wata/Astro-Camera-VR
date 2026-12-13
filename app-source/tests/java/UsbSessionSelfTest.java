@@ -28,9 +28,21 @@ public final class UsbSessionSelfTest {
         assert !session.selectRuntime(150, runtime, false, 120);
         var trial = new UsbSession.Device(0x1618, 0x0679, 4503, "/dev/bus/usb/004/003");
         var trialBoot = new UsbSession.Device(0x1618, 0x0678, 4502, "/dev/bus/usb/004/002");
-        assert trialBoot.profile() == null && trial.profile() != null;
+        assert trialBoot.profile() == trial.profile() && trial.profile() != null;
         assert !trial.profile().hardwareVerified() && trial.profile().acceptsModel("QHY5III678M");
-        assert !trial.profile().acceptsModel("QHY5III678C") && trial.profile().initialTraffic() == null;
+        assert trial.profile().acceptsModel("QHY5III678C") && trial.profile().initialTraffic() == null;
+        assert !trial.profile().acceptsModel("QHY5III462M") && !trial.profile().policy().attach();
+        UsbSession experimental = new UsbSession(156, trialBoot);
+        assert experimental.bootExited(156, 200);
+        assert !experimental.selectRuntime(156, runtime, false, 210);
+        assert experimental.selectRuntime(156, trial, false, 210);
+        for (var profile : UsbCameraProfiles.PROFILES) {
+            if (!profile.family().startsWith("QHY5III") || profile.hardwareVerified()) continue;
+            assert profile.policy().ramTransfer() && profile.policy().live();
+            assert !profile.policy().normal() && !profile.policy().attach();
+            assert profile.raw16LeModels().isEmpty();
+            assert UsbCameraProfiles.connectProfile(profile.vid(), profile.bootPid()) == profile;
+        }
         assert !session.selectRuntime(151, trial, false, 120);
         assert !session.selectRuntime(151, boot, false, 120);
         assert !session.selectRuntime(151, runtime, true, 120);

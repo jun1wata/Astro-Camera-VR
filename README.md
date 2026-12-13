@@ -1,8 +1,10 @@
 # Astro Camera VR
 
-<a href="https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe"><img src="https://img.shields.io/badge/Download%20Windows%20Installer-0078D4?style=for-the-badge" alt="Download the Windows Installer (.exe)" height="36"></a>
+<a href="https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe"><img src="https://img.shields.io/badge/Download%20Windows%20Installer-0078D4?style=for-the-badge" alt="Download Windows Installer 1.0.8.0 (.exe)" height="36"></a>
 
-**[Download the Windows Installer (.exe)](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · Free · About 87 KB
+**[Download Windows Installer 1.0.8.0 (.exe)](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · Free · About 87 KB
+
+**Use Installer 1.0.8.0 above for v71 (v0.2.10.31).** Older installers cannot fetch v71. [Release](https://github.com/jun1wata/Astro-Camera-VR/releases/tag/v0.2.10.31)
 
 1. Download the Installer EXE to your PC. This is the only file you need to download.
 2. Connect your Quest to your PC using a USB data cable.
@@ -25,7 +27,7 @@ Astro Camera VR displays images from a USB QHYCCD astronomy camera on a large vi
 ## 2. Features
 
 - LIVE display, capture settings, and image display controls on Quest
-- RAW + PNG still capture, including 16-bit saving when the camera meets the requirements
+- 16-bit stills and RAW16 SER recording to an external SSD on supported cameras, with optional flat correction for LIVE and SER
 - Saved-image browsing, diagnostic exports, and camera compatibility reports
 - Easy installation on Quest with the Windows Installer
 
@@ -61,15 +63,34 @@ Press Connect on the app screen and wait for the live image to appear. You can s
 
 ![English LIVE panel and solar image](images/screen_shot_en.jpeg)
 
-*Example LIVE screen. You can adjust capture and image display settings.*
+*Example LIVE screen from an earlier version. Current capture controls are described below.*
 
 ## 9. Capture settings
 
-Exposure is measured in microseconds (µs). Use the available LIVE sliders for exposure and gain, and use the **Offset** field when supported. Adjust **USB Traffic** to tune the frame rate and CPU usage. Changing it may briefly pause LIVE before it resumes. Use **Brightness**, **Contrast**, and **Display gamma** to adjust the display. [Settings and ranges](docs/USER_GUIDE_EN.md)
+Exposure is measured in microseconds (µs). When supported, adjust exposure and gain with the LIVE sliders. The ▲ and ▼ buttons next to each value change exposure by 100 µs and gain or offset by 1 per press, within the camera's supported range. **USB Traffic** changes the balance between capture rate and CPU load; adjusting it may briefly pause LIVE. Brightness, contrast, and gamma affect the display only.
+
+The app remembers exposure, gain, offset, USB Traffic, ROI, and the Monochrome/Color selection. Camera settings are applied on connection. If the saved ROI is unavailable, the app selects a supported one. [Operation manual](docs/USER_GUIDE_EN.md)
 
 ## 10. Save and review images
 
-Under **Save RAW + PNG**, select **8-bit** or, when enabled, **16-bit**. After a 16-bit save, wait for capture to finish and RAW8 LIVE to resume. After disconnecting, select **Preview** to browse saved images. [Saving and preview](docs/USER_GUIDE_EN.md)
+Use **Still Image** to save a 16-bit RAW + PNG still when the camera supports RAW16. Wait for the capture to finish and LIVE to return. Select **Preview** after disconnecting to browse saved images on Quest.
+
+### Record RAW16 SER to an external SSD
+
+On Quest 3, connect the QHY camera and an exFAT SSD through a USB 3 hub with PD power. Select a writable location on the SSD with **Drive**. Recordings and still copies on the SSD are grouped by the Quest's local date.
+
+1. Connect the camera and start LIVE. Press **SER録画** (Record SER) when the button is available.
+2. Watch the LIVE image and the status line. The FPS display uses the capture timestamps from the last three seconds; the saved-frame count and drops are shown separately.
+3. Press **録画停止** (Stop Recording). Wait for LIVE to resume and for the files to finish saving. A completed recording has a name such as **20_44_23.ser** and a matching **20_44_23.CameraSettings.txt** in the date folder. The SER includes per-frame timestamps. A .ser.part file is unfinished.
+4. To unplug the SSD, press **Safe Eject** and then **OK**. Eject the SSD in Quest's storage settings before unplugging. If the headset does not offer an Eject option, turn it off completely first. To use an ejected drive again, unplug and reconnect its USB cable, then reselect the drive if needed.
+
+Tested on Quest 3 with a QHY5III585C. A 15-minute 48.8-second RAW16 development test at 2892 × 2180 with flat correction enabled recorded 9,460 frames at 9.97 fps on average; the capture log reported zero drops and repeats. Results depend on camera settings, USB equipment, and the SSD.
+
+### Flat correction
+
+With uniform, steady illumination and the intended ROI, press **Capture Flat**. The app averages 20 valid frames without requiring a dark frame. If it cannot make a usable flat, it displays the reason, such as insufficient light, clipping, or changing illumination. The master is saved as a 16-bit PNG in the date folder's **flat** subfolder.
+
+Check **Apply Flat** to correct both the LIVE display and subsequent SER recordings. The most recent flat can be reused for another recording or after reconnecting, provided the camera and capture geometry match. Changing exposure, gain, offset, or display adjustments does not invalidate it. Retake the flat if the optical setup changes.
 
 ## 11. Diagnostics and compatibility reports
 

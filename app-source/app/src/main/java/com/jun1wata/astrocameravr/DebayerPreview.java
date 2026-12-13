@@ -11,8 +11,11 @@ final class DebayerPreview {
     BayerDetection.Pattern autoPattern;
     boolean color, reusedRgb;
 
+    static { System.loadLibrary("qhypreview"); }
+
+    static native boolean display16(ByteBuffer raw16, ByteBuffer display, int pixels, int shift);
+
     DebayerPreview(int rawBytes) {
-        System.loadLibrary("qhypreview");
         rgb = ByteBuffer.allocateDirect(Math.multiplyExact(rawBytes, 3));
     }
 

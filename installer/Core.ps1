@@ -56,7 +56,8 @@ function Write-RunLog([string] $Line, [string] $VerifiedReleaseVersion, [string]
     if ($VerifiedInstallerVersion -cmatch '^\d{1,4}(\.\d{1,4}){2,3}$') {
         $safe = $safe.Replace('{installer-version}', $VerifiedInstallerVersion)
     }
-    if ($VerifiedReleaseVersion -cmatch '^0\.(\d{1,5}\.\d{1,5}\.\d{1,5})-stage\1$') {
+    if ($VerifiedReleaseVersion -cmatch '^0\.(\d{1,5}\.\d{1,5}\.\d{1,5})-stage\1$' -or
+            $VerifiedReleaseVersion -ceq '0.2.10.31-qhy-raw16-trial') {
         $safe = $safe.Replace('{release-version}', $VerifiedReleaseVersion)
     }
     if ($script:LogFile) {

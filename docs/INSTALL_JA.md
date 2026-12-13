@@ -10,7 +10,9 @@ Windows 11 x64、インターネット接続、USBデータ通信ケーブル、
 
 ## 2. Windows Installerを取得する
 
-**[Windows Installerをダウンロード（.exe）](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · 無料 · 約87 KB
+**[Windows Installer 1.0.8.0をダウンロード（.exe）](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · 無料 · 約87 KB
+
+**v71（v0.2.10.31）に更新する場合は上のInstaller 1.0.8.0を使ってください。** 旧版ではv71を取得できません。 [リリース](https://github.com/jun1wata/Astro-Camera-VR/releases/tag/v0.2.10.31)
 
 通常の導入で取得するファイルは **Astro-Camera-VR-Installer.exe** だけです。GitHubの **Code → Download ZIP** で取得できるのはソースコードです。アプリの導入にはInstallerのEXEを使います。
 
@@ -35,7 +37,7 @@ WindowsのEXEにはAuthenticode署名がありません。SmartScreen等の警�
 
 ## 4. APK取得のみ・更新・既存データ
 
-**APKのダウンロードのみ** ではQuestを接続せずにAPKを取得して検証できます。**APKを表示** で保存場所を開けます。ADBでの導入手順を既に把握している場合は、同じ正式署名 **Astro-Camera-VR_v0.2.9.2.apk** をReleasesから直接取得できます。導入前にSHA-256を確認します。
+**APKのダウンロードのみ** ではQuestを接続せずにAPKを取得して検証できます。**APKを表示** で保存場所を開けます。ADBでの導入手順を既に把握している場合は、同じ正式署名 [Astro-Camera-VR_v0.2.10.31.apk](https://github.com/jun1wata/Astro-Camera-VR/releases/download/v0.2.10.31/Astro-Camera-VR_v0.2.10.31.apk) をReleasesから直接取得できます。導入前にSHA-256を確認します。
 
 カメラを外しQuestをPCへ接続して **アップデート** を選びます。同一正式証明書の新版は上書き更新されます。完全に同じ版なら最新として上書きを省略します。異なる署名の旧開発版・試験版等からは入れ替えが必要な場合があります。設定や保存画像を先に保全し、不明な場合はキャンセルします。Installerが旧アプリを削除する前に確認が表示されます。
 

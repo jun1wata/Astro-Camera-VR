@@ -26,14 +26,24 @@ record CameraCapabilities(String id, String model, Reading<String> sdkVersion, R
     }
 
     boolean permitsTrial(String expectedSdk, int width, int height, boolean allowColor) {
+        return trialBlockReason(expectedSdk, width, height, allowColor).isEmpty();
+    }
+
+    String trialBlockReason(String expectedSdk, int width, int height, boolean allowColor) {
+        if (expectedSdk == null || expectedSdk.isEmpty() || !expectedSdk.equals(sdkVersion.value())) return "sdk_version";
         boolean sensorConfirmed = color == Color.MONO
                 || (allowColor && color == Color.COLOR && Integer.valueOf(4).equals(colorReturn.value()));
-        return expectedSdk.equals(sdkVersion.value()) && sensorConfirmed
-                && Boolean.TRUE.equals(raw8.value()) && Boolean.TRUE.equals(live.value())
-                && bin.stream().anyMatch(b -> b.factor() == 1 && Boolean.TRUE.equals(b.availability().value()))
-                && (currentReadMode.value() == null || currentReadMode.value() == 0)
-                && memoryBytes.value() != null && memoryBytes.value() >= (long) width * height
-                && memoryBytes.value() <= FrameFormat.MAX_SDK_BYTES && effectiveArea.value() != null;
+        if (!sensorConfirmed) return "sensor_type";
+        if (!Boolean.TRUE.equals(raw8.value())) return "raw8";
+        if (!Boolean.TRUE.equals(live.value())) return "live";
+        if (bin.stream().noneMatch(b -> b.factor() == 1 && Boolean.TRUE.equals(b.availability().value())))
+            return "bin_1x1";
+        if (currentReadMode.value() != null && currentReadMode.value() != 0) return "readout_mode";
+        if (effectiveArea.value() == null) return "sensor_area";
+        long pixels = (long) width * height;
+        if (width <= 0 || height <= 0 || pixels > FrameFormat.MAX_PIXELS || memoryBytes.value() == null
+                || memoryBytes.value() < pixels || memoryBytes.value() > FrameFormat.MAX_SDK_BYTES) return "memory";
+        return "";
     }
 
     record Reading<T>(Support support, long sdkResult, T value) {}

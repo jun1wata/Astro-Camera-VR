@@ -84,6 +84,7 @@ android {
         versionCode = appVersion.versionCode
         versionName = appVersion.versionName
         resValue 'string', 'release_version', versionName
+        resValue 'string', 'qhy_expected_runtime', lock.runtimeVersion
         resValue 'string', 'diagnostic_sdk_headers', lock.headerVersion
         resValue 'string', 'diagnostic_sdk_hash', lock.entries.find { it.target == 'arm64-v8a/libqhyccd.a' }.sha256
             resValue 'string', 'diagnostic_sdk_zip_hash', lock.zipSha256

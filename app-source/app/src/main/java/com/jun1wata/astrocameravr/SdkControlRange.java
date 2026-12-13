@@ -58,6 +58,11 @@ final class SdkControlRange {
         return Math.min(max, min + index * step);
     }
 
+    static double nudge(double current, double delta, double min, double max, SdkControlRange range) {
+        double next = current + delta;
+        return range == null ? Math.max(min, Math.min(max, next)) : range.snap(next);
+    }
+
     static boolean sameValue(double requested, double actual) {
         return Double.isFinite(requested) && Double.isFinite(actual)
                 && Math.abs(requested - actual) <= Math.max(1e-7, Math.ulp(requested) * 8);

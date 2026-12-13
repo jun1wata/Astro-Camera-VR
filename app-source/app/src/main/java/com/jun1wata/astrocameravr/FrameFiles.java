@@ -22,7 +22,15 @@ final class FrameFiles {
             this(utc, model, exposure, gain, offset, trial, frame, false);
         }
     }
-    record Result(String id, boolean raw, boolean png, boolean complete, String error) {
+    interface DriveExport {
+        String copy(String id, Path raw, Path png, Path metadata) throws IOException;
+    }
+
+    record Result(String id, boolean raw, boolean png, boolean complete, String error,
+                  String driveFolder, String driveError) {
+        Result(String id, boolean raw, boolean png, boolean complete, String error) {
+            this(id, raw, png, complete, error, "", "");
+        }
         String message() {
             return complete ? "保存済み files/frames/" + id + " (.raw/.png/.txt)" : "RAW/PNG 保存失敗 / " + error;
         }
@@ -30,10 +38,21 @@ final class FrameFiles {
 
     static void save(Context context, byte[] pixels, FrameFormat format, Capture capture,
                      Consumer<String> log, Consumer<Result> done) {
-        new Thread(() -> done.accept(write(context, pixels, format, capture, log)), "AstroCamera-FrameWriter").start();
+        save(context, pixels, format, capture, log, null, done);
+    }
+
+    static void save(Context context, byte[] pixels, FrameFormat format, Capture capture,
+                     Consumer<String> log, DriveExport drive, Consumer<Result> done) {
+        new Thread(() -> done.accept(write(context, pixels, format, capture, log, drive)),
+                "AstroCamera-FrameWriter").start();
     }
 
     private static Result write(Context context, byte[] pixels, FrameFormat format, Capture capture, Consumer<String> log) {
+        return write(context, pixels, format, capture, log, null);
+    }
+
+    private static Result write(Context context, byte[] pixels, FrameFormat format, Capture capture,
+                                Consumer<String> log, DriveExport drive) {
         String id = "frame-" + UUID.randomUUID();
         if (format == null || pixels.length != format.payloadBytes()
                 || ((format.bits() == 16 || capture.monochrome() || capture.unresolvedCfa()) && format.channels() != 1)
@@ -105,6 +124,14 @@ final class FrameFiles {
             pngMoved = true;
             Files.move(tempInfo, marker); // Publish the completion marker only after both images.
             complete = true;
+            if (drive != null) {
+                try {
+                    return new Result(id, true, true, true, "", drive.copy(id, raw, png, marker), "");
+                } catch (IOException | RuntimeException e) {
+                    log.accept("DRIVE_SAVE_FAILED shotId=" + id + " error=" + e);
+                    return new Result(id, true, true, true, "", "", e.toString());
+                }
+            }
             return new Result(id, true, true, true, "");
         } catch (IOException | RuntimeException | OutOfMemoryError e) {
             return new Result(id, rawMoved, pngMoved, false, e.toString());

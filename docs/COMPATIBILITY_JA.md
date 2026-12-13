@@ -1,31 +1,38 @@
-# 対応カメラ・Quest一覧
+# Astro Camera VR 対応カメラ・Quest一覧
 
-[English](COMPATIBILITY_EN.md)
+[English](COMPATIBILITY_EN.md) · [READMEに戻る](../README_JA.md)
 
-## カメラ
+**今すぐ使うなら QHY5III585C（カラー）です。SER録画やフラット補正まで使うなら、実機で確認した Meta Quest 3 との組み合わせを選んでください。** 名前が似ている **QHY5III585M（モノクロ機）は撮影未確認**です。
 
-同梱Android ARM64 SDKの実行時版は26.6.8.12です。USB ID、モデル文字列、内包FWは識別の根拠です。RAW16は既知の機種・ピクセル配置とSDKの能力判定を必要とします。
+## 実機で確認した組み合わせ
 
-| カメラ／系列 | 0.2.9.1の分類 | RAW8／RAW16／表示 | USB RAM FW転送 |
-|---|---|---|---|
-| QHY5III585C | Quest 3との実機動作確認済み | RAW8 LIVE、カラー／モノクロ表示、能力判定付きのRAW16保存 | 1618:0585 → 1618:0586を実機確認済み |
-| QHY5III585M | 試験プロファイル、実機未確認。現行版ではSDK版条件でLIVEを拒否 | RAW8・RAW16未確認。モノクロ候補 | 585系列のUSB経路を共有。許可は系列単位で、585M実機は未確認 |
-| QHY5III462M／QHY5III678M | Runtime限定の試験プロファイル、実機未確認。現行版ではSDK版条件でLIVEを拒否 | ソース上にRAW8試験経路。撮像未確認、RAW16の対象外。モノクロ候補 | Runtime 1618:0463／1618:0679。アプリからBoot FW転送は行わない |
-| QHY5III174／178／200／290／568系列 | USB・SDK識別候補。Runtime試験プロファイルは実機未確認 | RAW8・カラー／モノクロ・RAW16未確認。現行版ではSDK版条件でLIVEを拒否 | Runtime 0175／0179／0201／0291／0569（VID 1618）。Boot転送は行わない |
-| QHY5II、その他のQHY | QHY5IIは観測のみ。その他はSDK識別情報が存在する場合も、今回の確認済み撮像経路の対象外 | 未検証または利用不可 | 対応経路なし |
-| ZWO ASI、ToupCam、Player One、一般UVC | 現行版は非対応 | 利用不可 | 利用不可 |
+| カメラとQuest | LIVEで見る | 16ビット静止画 | 外付けSSDへのSER録画・フラット補正 |
+| --- | --- | --- | --- |
+| **QHY5III585C ＋ Quest 3** | **確認済み**。カラー／モノクロ表示を切替可 | **確認済み** | **v71で実機確認済み** |
+| **QHY5III585C ＋ Quest 2** | **確認済み** | 未確認 | 未確認 |
+| **QHY5III585C ＋ Quest 3S** | **確認済み** | 未確認 | 未確認 |
+| **Quest Proなど、上記以外** | 未確認 | 未確認 | 未確認 |
 
-基準機以外の試験撮像では、実測SDK版をプロファイル表に残る24.11.20.16と比較します。同梱26.6.8.12ではこの条件で試験撮像を拒否します。既知のQHY5III585Cは基準機経路を使用して個別能力を判定します。実機確認済みの組み合わせ以外はUSB認識だけで判断せず、診断レポートをご利用ください。 [機種プロファイル表](../app-source/config/usb-camera-profiles.json) [試験撮像の条件](../app-source/app/src/main/java/com/jun1wata/astrocameravr/CameraCapabilities.java)
+LIVEは、カメラの映像をQuest内でリアルタイム表示する機能です。モノクロ表示への切替は、カラー機の表示方法を変える機能で、モノクロ機への対応とは別です。Quest 2・3・3SはWindows Installerでの導入も確認済みです。
 
-## Quest
+SER録画とフラット補正は **v0.2.10.31（v71）** で利用できます。Quest 3でSERを録画する場合は、QHYカメラと外付けSSDをPD給電対応のUSB 3ハブ経由で接続します。[操作マニュアル](USER_GUIDE_JA.md)
 
-| Quest | Windows Installerによる導入 | アプリ実機動作 | 確認範囲 |
-|---|---|---|---|
-| Meta Quest 2 | 確認済み | 確認済み | QHY5III585Cとの撮像も実機確認済み |
-| Meta Quest 3 | 確認済み | 確認済み | QHY5III585Cとの撮像も実機確認済み |
-| Meta Quest 3S | 確認済み | 確認済み | QHY5III585Cとの撮像も実機確認済み |
-| Meta Quest Pro・その他 | 実機未確認 | 実機未確認 | ― |
+## 未試験のQHYカメラ：どこまで期待できるか
 
-Quest 2とQuest 3SのFPS、CPU負荷、メモリ使用量、長時間撮像、RAW16保存などの機能別結果は未確認です。QHYカメラの確認済み組み合わせは上の表を参照してください。
+**v71では、下記の登録機種で「接続」から試験撮影できます。** メーカー制御ソフトとカメラの応答を確認して8ビットLIVEを試し、RAW16とモノクロ／ベイヤー配列が確認できた場合は、16ビット静止画・SER・フラット補正も試せます。追加機種は実機未確認です。起動確認が出る機種では、了承すると一時メモリーへ起動用データを読み込みます。カメラのファームウェアを書き換える操作ではありません。
 
-[既知の制限](LIMITATIONS_JA.md) [カメラ互換性報告](https://github.com/jun1wata/Astro-Camera-VR/issues/new?template=camera_compatibility.yml)
+| カメラ | 見込みと確認ポイント |
+| --- | --- |
+| **QHY5III585M** | **優先して試せる候補。** 実機確認済み585Cと同じUSB経路を使います。モノクロLIVEから確認してください。585Cの実機結果は流用できません。 |
+| **QHY5III462M／678M** | **モノクロ撮影の試験対象。** 登録済みで、起動時の認識とLIVEを確認してから16ビット撮影へ進めます。 |
+| **QHY5III462C／678C** | **カラー撮影の試験対象。** カラー表示やRAW16には、カメラが返すベイヤー配列の確認が必要です。 |
+| **QHY5III174C／174M、178C／178M、200M、290C／290M、568C／568M** | **型番ごとに試験可能。** 接続→8ビットLIVE→16ビット静止画→短いSERの順で確認してください。 |
+| **QHY5II・一覧にないQHY機種** | **試験対象外。** 一部で識別情報を取得できても撮影には使えません。 |
+
+## 現時点では対象外
+
+ZWO ASI（ASI533MC Proを含む）、SVBONY、Player One、ToupCam、一般のUSBウェブカメラ、Canon／Sonyのミラーレスは、この版では撮影に使えません。**このアプリに使う目的で購入する場合は、実機確認済みの組み合わせを選んでください。**
+
+お持ちの未試験機種をつないだ場合は、アプリの **診断** から、末尾まで含めたカメラ名・Questの機種・どこまで進んだか（認識／接続／LIVE）をお知らせください。
+
+[カメラ互換性を報告する](https://github.com/jun1wata/Astro-Camera-VR/issues/new?template=camera_compatibility.yml) · [既知の制限](LIMITATIONS_JA.md) · [開発者向けの機種識別資料](../app-source/config/usb-camera-profiles.json)
