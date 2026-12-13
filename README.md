@@ -10,7 +10,7 @@
 2. Connect your Quest to your PC using a USB data cable.
 3. When you launch the Installer, a Windows security warning may appear. Click More info, then click Run anyway.
 4. When the Installer window appears, select Install.
-5. Once the installation is complete, follow the instructions displayed on your PC. Put on your Quest headset and grant the required permissions for USB connectivity and app execution. The Astro Camera VR screen will then appear in your Quest's virtual space.
+5. Once installation is complete, follow the instructions on your PC. In the Quest headset, allow the USB connection and give the app permission to run when prompted. The Astro Camera VR screen will then appear in your Quest's virtual space.
 
 On first use, follow the [installation guide](docs/INSTALL_EN.md) to enable Quest Developer Mode and prepare for USB debugging.
 
@@ -18,7 +18,7 @@ On first use, follow the [installation guide](docs/INSTALL_EN.md) to enable Ques
 
 ## 1. Overview
 
-Astro Camera VR displays images from a USB QHYCCD astronomy camera on a large virtual screen in a Meta Quest headset. The camera connects directly to Quest over USB, so observing requires neither a PC nor a controller box such as ASIAir or SynLink. Use a PC to install and update the app. The app was developed for detailed viewing of targets such as the Sun in H-alpha, particularly in bright outdoor conditions.
+Astro Camera VR shows images from a QHYCCD astronomy camera connected by USB in the Meta Quest virtual space. The camera connects directly to Quest over USB, so observing requires neither a PC nor a controller box such as ASIAir or SynLink. Use a PC to install and update the app. The app was developed for detailed viewing of targets such as the Sun in H-alpha, particularly in bright outdoor conditions.
 
 ![View inside Quest showing the Astro Camera VR LIVE screen next to a telescope](images/quest_vrimage.jpeg)
 
@@ -26,7 +26,7 @@ Astro Camera VR displays images from a USB QHYCCD astronomy camera on a large vi
 
 ## 2. Features
 
-- LIVE display, capture settings, and image display controls on Quest
+- View live images and adjust capture and display settings directly in Quest
 - 16-bit stills and RAW16 SER recording to an external SSD on supported cameras, with optional flat correction for LIVE and SER
 - Saved-image browsing, diagnostic exports, and camera compatibility reports
 - Easy installation on Quest with the Windows Installer
@@ -84,14 +84,14 @@ On Quest 2, 3, or 3S, connect the QHY camera and an exFAT SSD through a USB 3 hu
 
 1. Connect the camera and start LIVE. Press **SER録画** (Record SER) when the button is available.
 2. Watch the LIVE image and the status line. The FPS display uses the capture timestamps from the last three seconds; the saved-frame count and drops are shown separately.
-3. Press **録画停止** (Stop Recording). Wait for LIVE to resume and for the files to finish saving. A completed recording has a name such as **20_44_23.ser** and a matching **20_44_23.CameraSettings.txt** in the date folder. The SER includes per-frame timestamps. A .ser.part file is unfinished.
+3. Press **録画停止** (Stop Recording). Wait for LIVE to resume and for the files to finish saving. In the date folder, recordings use the hour_minute_second format, such as **20_44_23.ser**, with a matching **20_44_23.CameraSettings.txt**. The SER includes per-frame timestamps. A .ser.part file is unfinished.
 4. To unplug the SSD, press **Safe Eject** and then **OK**. Eject the SSD in Quest's storage settings before unplugging. If the headset does not offer an Eject option, turn it off completely first. To use an ejected drive again, unplug and reconnect its USB cable, then reselect the drive if needed.
 
-Tested on Quest 3 with a QHY5III585C. A 15-minute 48.8-second RAW16 development test at 2892 × 2180 with flat correction enabled recorded 9,460 frames at 9.97 fps on average; the capture log reported zero drops and repeats. Results depend on camera settings, USB equipment, and the SSD.
+Tested on Quest 3 with a QHY5III585C. In a roughly 15-minute RAW16 recording test at 2892 × 2180 with flat correction enabled, the app recorded 9,460 frames at an average of 9.97 fps; the capture log reported zero drops and repeats. Results depend on camera settings, USB equipment, and the SSD.
 
 ### Flat correction
 
-With uniform, steady illumination and the intended ROI, press **Capture Flat**. The app averages 20 valid frames without requiring a dark frame. If it cannot make a usable flat, it displays the reason, such as insufficient light, clipping, or changing illumination. The master is saved as a 16-bit PNG in the date folder's **flat** subfolder.
+Use the same ROI as your recording. With even, steady illumination, press **Capture Flat**. The app averages 20 valid frames to make the master flat. Dark-frame capture is not supported. If it cannot make a usable flat, it displays the reason, such as insufficient light, clipping, or changing illumination. The master is saved as a 16-bit PNG in the date folder's **flat** subfolder.
 
 Check **Apply Flat** to correct both the LIVE display and subsequent SER recordings. The most recent flat can be reused for another recording or after reconnecting, provided the camera and capture geometry match. Changing exposure, gain, offset, or display adjustments does not invalidate it. Retake the flat if the optical setup changes.
 
