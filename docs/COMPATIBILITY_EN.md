@@ -10,9 +10,9 @@
 
 | Camera and headset | LIVE view | 16-bit stills | SER recording to an external SSD and flat correction |
 | --- | --- | --- | --- |
-| **QHY5III585C + Quest 3** | **Verified on public v71**. Color and monochrome display modes | **Verified** | **Verified on v71** |
-| **QHY5III585C + Quest 2** | **Verified** | **Verified on v71** | **Verified on v71** |
-| **QHY5III585C + Quest 3S** | **Verified on public v71** | **Verified on v71** | **Verified on v71** |
+| **QHY5III585C + Quest 3** | **Verified** | **Verified** | **Verified** |
+| **QHY5III585C + Quest 2** | **Verified** | **Verified** | **Verified** |
+| **QHY5III585C + Quest 3S** | **Verified** | **Verified** | **Verified** |
 | **Quest Pro and other headsets** | Not tested | Not tested | Not tested |
 
 LIVE means viewing the camera feed in real time inside Quest. The monochrome display option changes how the color camera's image is shown; it does not imply support for a monochrome camera. Installation with the Windows Installer was also verified on Quest 2, 3, and 3S.
@@ -25,7 +25,7 @@ SER recording and flat correction are available in **v0.2.10.31 (v71)**. For SER
 
 | Camera | What may work and why |
 | --- | --- |
-| **QHY5III585M** | **Strong candidate for monochrome LIVE.** It shares the app’s USB connection path with the verified 585C. If LIVE works, try a 16-bit still or monochrome SER next. |
+| **QHY5III585M** | **Start by trying monochrome LIVE.** It shares the app’s USB connection path with the verified 585C. If LIVE works, try a 16-bit still or monochrome SER next. |
 | **QHY5III462M / 678M** | **Monochrome LIVE is worth trying.** v71 has model-specific startup and connection handling. Try stills, SER, and flats if the RAW16 check passes. |
 | **QHY5III462C / 678C** | **Try 8-bit LIVE first.** If the camera reports its Bayer pattern, try color preview, and color SER if RAW16 is available. |
 | **QHY5III174C / 174M, 178C / 178M, 200M, 290C / 290M, 568C / 568M** | **Try 8-bit LIVE on the listed variants.** v71 has startup and connection handling for them. If your model provides RAW16, start with a 16-bit still. |
