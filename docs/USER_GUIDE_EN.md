@@ -42,7 +42,7 @@ Use **Still Image** to save a 16-bit RAW + PNG still when the camera supports RA
 
 ### Record RAW16 SER to an external SSD
 
-On Quest 3, connect the QHY camera and an exFAT SSD through a USB 3 hub with PD power. Select a writable location on the SSD with **Drive**. Recordings and still copies on the SSD are grouped by the Quest's local date.
+On Quest 2, 3, or 3S, connect the QHY camera and an exFAT SSD through a USB 3 hub with PD power. Select a writable location on the SSD with **Drive**. Recordings and still copies on the SSD are grouped by the Quest's local date.
 
 1. Connect the camera and start LIVE. Press **SER録画** (Record SER) when the button is available.
 2. Watch the LIVE image and the status line. The FPS display uses the capture timestamps from the last three seconds; the saved-frame count and drops are shown separately.

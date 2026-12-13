@@ -2,22 +2,22 @@
 
 [日本語](COMPATIBILITY_JA.md) · [Back to README](../README.md)
 
-**For a camera you can use now, choose the QHY5III585C (color). For SER recording and flat correction, the tested pairing is that camera with Meta Quest 3.** The similarly named **QHY5III585M (monochrome camera) has not been verified for capture**.
+**For a camera you can use now, choose the QHY5III585C (color). 16-bit stills, SER recording to an external SSD, and flat correction were verified with this camera on Meta Quest 2, 3, and 3S in v71.** The similarly named **QHY5III585M (monochrome camera) has not been verified for capture**.
 
 ## Tested camera and headset combinations
 
-**Public v71 check (December 13, 2026):** The [GitHub release](https://github.com/jun1wata/Astro-Camera-VR/releases/tag/v0.2.10.31) was downloaded on a second Windows PC, and basic operation was verified with a QHY5III585C on Quest 3 / 3S. The table tracks 16-bit stills, SER, and flats separately.
+**Public v71 check (December 13, 2026):** The [GitHub release](https://github.com/jun1wata/Astro-Camera-VR/releases/tag/v0.2.10.31) was downloaded on a second Windows PC, and basic operation was verified with a QHY5III585C on Quest 3 / 3S. Additional hardware checks on Quest 2 and Quest 3S also confirmed 16-bit stills, SER recording, and flat correction.
 
 | Camera and headset | LIVE view | 16-bit stills | SER recording to an external SSD and flat correction |
 | --- | --- | --- | --- |
 | **QHY5III585C + Quest 3** | **Verified on public v71**. Color and monochrome display modes | **Verified** | **Verified on v71** |
-| **QHY5III585C + Quest 2** | **Verified** | Not tested | Not tested |
-| **QHY5III585C + Quest 3S** | **Verified on public v71** | Not tested | Not tested |
+| **QHY5III585C + Quest 2** | **Verified** | **Verified on v71** | **Verified on v71** |
+| **QHY5III585C + Quest 3S** | **Verified on public v71** | **Verified on v71** | **Verified on v71** |
 | **Quest Pro and other headsets** | Not tested | Not tested | Not tested |
 
 LIVE means viewing the camera feed in real time inside Quest. The monochrome display option changes how the color camera's image is shown; it does not imply support for a monochrome camera. Installation with the Windows Installer was also verified on Quest 2, 3, and 3S.
 
-SER recording and flat correction are available in **v0.2.10.31 (v71)**. For SER recording on Quest 3, connect the QHY camera and external SSD through a USB 3 hub with PD power. [User guide](USER_GUIDE_EN.md)
+SER recording and flat correction are available in **v0.2.10.31 (v71)**. For SER recording to an external SSD, connect the QHY camera and external SSD through a USB 3 hub with PD power. [User guide](USER_GUIDE_EN.md)
 
 ## What you can try with your QHY camera
 
