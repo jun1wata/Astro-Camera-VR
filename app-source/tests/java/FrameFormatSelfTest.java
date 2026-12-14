@@ -23,6 +23,10 @@ public final class FrameFormatSelfTest {
         assert still != null && still.payloadBytes() == 12609120 && still.stride() == 5784;
         assert still.allowsStillSdkBytes(12609120) && !still.allowsStillSdkBytes(6304560);
         assert !still.allowsSdkBytes(12609120) && !observed.allowsStillSdkBytes(observed.payloadBytes());
+        assert still.allowsLiveSdkBytes(36078720) && planned.allowsLiveSdkBytes(36078720);
+        assert !still.allowsLiveSdkBytes(still.payloadBytes() - 1L);
+        assert !still.allowsLiveSdkBytes(FrameFormat.MAX_SDK_BYTES + 1L);
+        assert !observed.allowsLiveSdkBytes(observed.payloadBytes());
         System.out.println("FrameFormatSelfTest PASS: original RAW8 geometry, mismatch, bounds and overflow");
     }
 }

@@ -2,39 +2,44 @@
 
 [English](COMPATIBILITY_EN.md) · [READMEに戻る](../README_JA.md)
 
-**今すぐ使うなら QHY5III585C（カラー）です。Meta Quest 2・3・3Sのいずれでも、v71で16ビット静止画・外付けSSDへのSER録画・フラット補正まで実機確認済みです。** 名前が似ている **QHY5III585M（モノクロ機）は撮影未確認**です。
+## QHY
 
-## 実機で確認した組み合わせ
+| カメラ | LIVE | 静止画 | SSDへのSER録画 |
+| --- | :---: | :---: | :---: |
+| QHY5III585C | ○ | ○ | ○ |
+| QHY5III585M | △ | △ | △ |
+| QHY5III462M / 678M | △ | △ | △ |
+| QHY5III462C / 678C | △ | △ | △ |
+| QHY5III174C / 174M、178C / 178M、200M、290C / 290M、568C / 568M | △ | △ | △ |
+| QHY5II・一覧にないQHY機種 | × | × | × |
 
-**公開版v71の動作確認（2026年12月13日）:** 別のWindows PCでGitHubから[公開版を取得](https://github.com/jun1wata/Astro-Camera-VR/releases/tag/v0.2.10.31)し、QHY5III585Cを接続したQuest 3／3Sで基本動作を確認しました。Quest 2とQuest 3Sでは、16ビット静止画・SER録画・フラット補正も実機で追加確認しました。
+QHY5III585CはQuest 3で8／16ビットの静止画・SER、Quest 2・3Sではv71で16ビットの静止画・SERを確認済みです。
 
-| カメラとQuest | LIVEで見る | 16ビット静止画 | 外付けSSDへのSER録画・フラット補正 |
-| --- | --- | --- | --- |
-| **QHY5III585C ＋ Quest 3** | **確認済み** | **確認済み** | **確認済み** |
-| **QHY5III585C ＋ Quest 2** | **確認済み** | **確認済み** | **確認済み** |
-| **QHY5III585C ＋ Quest 3S** | **確認済み** | **確認済み** | **確認済み** |
-| **Quest Proなど、上記以外** | 未確認 | 未確認 | 未確認 |
+## ZWO ASI
 
-LIVEは、カメラの映像をQuest内でリアルタイム表示する機能です。モノクロ表示への切替は、カラー機の表示方法を変える機能で、モノクロ機への対応とは別です。Quest 2・3・3SはWindows Installerでの導入も確認済みです。
+| カメラ | LIVE | 静止画 | SSDへのSER録画 |
+| --- | :---: | :---: | :---: |
+| ASI533MC Pro | ○ | ○ | ○ |
+| ASI290MM Mini | ○ | ○ | ○ |
+| ASI120MM Mini | ○ | △ | △ |
+| ASI120MM-S、ASI120MC-S、ASI174MM Mini、ASI220MM Mini | △ | △ | △ |
+| ASI178MM、ASI178MC、ASI224MC、ASI290MM、ASI290MC | △ | △ | △ |
+| ASI462MM、ASI462MC、ASI585MC、ASI662MC、ASI678MM、ASI678MC | △ | △ | △ |
+| ASI183MM Pro、ASI183MC Pro、ASI294MM Pro、ASI294MC Pro、ASI533MM Pro、ASI585MC Pro | △ | △ | △ |
+| ASI2400MC Pro、ASI2600MM Pro、ASI2600MC Pro、ASI6200MM Pro、ASI6200MC Pro | △ | △ | △ |
 
-SER録画とフラット補正は **v0.2.10.31（v71）** で利用できます。外付けSSDにSERを録画する場合は、QHYカメラと外付けSSDをPD給電対応のUSB 3ハブ経由で接続します。[操作マニュアル](USER_GUIDE_JA.md)
+**○ 確認済み　△ 動作可能（実機未確認）　× 対応外**
 
-## お持ちのQHYカメラで試せる機能
+△は試せる機種・機能で、動作保証ではありません。
 
-**下表の登録機種をお持ちなら、v71で8ビットLIVEを試せます。** まずカメラの映像をQuestで見られるか確認してください。アプリがRAW16の出力と画像形式を確認できれば、**16ビット静止画、SSDへのSER録画、フラット補正**も試せます。追加機種は実機未確認のため、表は動作保証ではなく、試せる機能とその根拠を示しています。起動時に確認が出る機種は、了承した場合にだけ一時メモリーへ起動用データを読み込みます。カメラのファームウェアは書き換えません。
+△は、今回の[ZWO公式Android SDK](https://www.zwoastro.com/software/product-sdk/)のARM64ライブラリに型番がある実機試験候補です。Questでの認識・撮影は未確認です。表にない型番は未判定です。
 
-| カメラ | 使える可能性がある機能とその根拠 |
-| --- | --- |
-| **QHY5III585M** | **モノクロLIVEから試せます。** 実機確認済みの585Cと同じアプリ内のUSB接続処理を使います。映像が出れば、16ビット静止画やモノクロSERも試せます。 |
-| **QHY5III462M／678M** | **モノクロLIVEから試せます。** v71は起動と接続に必要な処理を機種別に備えています。LIVEが映り、16ビット出力を確認できれば、静止画・SER・フラットに進めます。 |
-| **QHY5III462C／678C** | **8ビットLIVEを試せます。** カメラから色の並び（ベイヤー配列）を確認できれば、カラー表示や、RAW16対応時のカラーSERも試せます。 |
-| **QHY5III174C／174M、178C／178M、200M、290C／290M、568C／568M** | **登録型番は8ビットLIVEを試せます。** 起動・接続処理が用意されています。それぞれの機種がRAW16を出せる場合は、16ビット静止画から試してください。 |
-| **QHY5II・一覧にないQHY機種** | **試験対象外。** 一部で識別情報を取得できても撮影には使えません。 |
+ZWOの○はQuest 3での結果です。ASI120MM Miniは16ビットLIVEのみ確認済みです。Quest 2・3SでのZWO撮影は未確認です。
 
-## 現時点では対象外
+## 既知の制限
 
-ZWO ASI（ASI533MC Proを含む）、SVBONY、Player One、ToupCam、一般のUSBウェブカメラ、Canon／Sonyのミラーレスは、この版では撮影に使えません。**このアプリに使う目的で購入する場合は、実機確認済みの組み合わせを選んでください。**
-
-お持ちの未試験機種をつないだ場合は、アプリの **診断** から、末尾まで含めたカメラ名・Questの機種・どこまで進んだか（認識／接続／LIVE）をお知らせください。
+- QHY5III585Cの2892×2180・8ビットSERでは、書き込みドロップが出ることがあります。
+- ASI533MC Proの16ビットは大きなROIで減速します。速度重視ならまず2560×2560以下をお試しください。
+- Quest Proは未確認です。SVBONY、Player One、ToupCam、一般のUSBウェブカメラ、Canon／Sonyのミラーレスはこの版の対象外です。
 
 [カメラ互換性を報告する](https://github.com/jun1wata/Astro-Camera-VR/issues/new?template=camera_compatibility.yml) · [既知の制限](LIMITATIONS_JA.md) · [開発者向けの機種識別資料](../app-source/config/usb-camera-profiles.json)

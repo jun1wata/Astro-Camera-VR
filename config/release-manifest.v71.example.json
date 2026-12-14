@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "tag": "v0.2.10.31",
+  "packageName": "com.jun1wata.astrocameravr",
+  "versionName": "0.2.10.31-qhy-raw16-trial",
+  "versionCode": 71,
+  "file": "Astro-Camera-VR_v0.2.10.31.apk",
+  "bytes": 8892734,
+  "sha256": "ba807e8ce537881c2b33c01548ebf3fb9c1e4fdb987173f62c3b1d9747e07525",
+  "certificateSha256": "a9cdef327a4ef59c08b129782d291a60736ac74d4cd69c365dd611febca0e971",
+  "androidAbi": "arm64-v8a",
+  "minimumInstaller": "1.0.8"
+}

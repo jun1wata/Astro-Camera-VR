@@ -7,3 +7,10 @@
 1. Obtain the matching source kit and check its COPYING, origin and hashes. Build a compatible Android ARM64 shared object using NDK r27c, API 30 and SONAME libusb1.0.so.
 2. Use the replacement script with your local APK, the compatible shared object, Android Build Tools, LLVM tools, your own password-protected PKCS#12 key and a separate output path. Enter passwords at the signer prompt. Check alignment, the signature and the unchanged payload entries.
 3. Use an isolated headset when the installed app uses another certificate. You do not need the release signing key. Verify the library hash and connection, short RAW8 live capture and normal disconnect. App diagnostics, process library mappings and symbol comparisons can help debug the modified library.
+
+
+## ZWO側 libusb 1.0.29 / ZWO USB library
+
+ZWO系統のAPK内ファイルは lib/arm64-v8a/libusb-1.0.so です。QHY側の libusb1.0.so とは別です。対応ソースは同梱の libusb-v1.0.29.zip です。build-libusb-zwo.ps1 で再ビルドしたライブラリを、replace-libusb-in-apk.py の --component zwo で差し替えられます。
+
+The ZWO USB path uses lib/arm64-v8a/libusb-1.0.so, separate from the QHY library named libusb1.0.so. The source kit includes libusb-v1.0.29.zip. Run build-libusb-zwo.ps1 to build the compatible library and pass --component zwo to replace-libusb-in-apk.py to replace only that entry.

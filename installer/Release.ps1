@@ -34,8 +34,10 @@ function Confirm-ReleaseMetadata($Metadata) {
     # Accept the already-tested, formally signed v71 binary without changing its version or signature.
     $legacyStage = $version -cmatch '^(0\.((?:0|[1-9][0-9]{0,4})\.(?:0|[1-9][0-9]{0,4})\.(?:0|[1-9][0-9]{0,4})))-stage\2$'
     $released71 = $version -ceq '0.2.10.31-qhy-raw16-trial' -and $Metadata.versionCode -eq 71
+    # Accept the multi-camera release and retain the existing v71 fallback.
+    $released89 = $version -ceq '0.2.11.0' -and $Metadata.versionCode -eq 89
     if ($Metadata.schema -ne 1 -or $Metadata.packageName -cne $script:Trust.packageName -or
-        $Metadata.androidAbi -cne 'arm64-v8a' -or (!$legacyStage -and !$released71)) {
+        $Metadata.androidAbi -cne 'arm64-v8a' -or (!$legacyStage -and !$released71 -and !$released89)) {
         Stop-Installer RELEASE_METADATA 'Release manifest version or package is invalid.'
     }
     $tag = 'v' + $version.Split('-')[0]

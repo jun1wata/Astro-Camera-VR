@@ -1,0 +1,26 @@
+ZWO Android SDK — rights information
+
+Provider: ZWO. Target: Android ARM64 (arm64-v8a).
+Build inputs from the official Android SDK: libASICamera2.so, libzwo_camera.so and zwocamera.jar.
+The two shared libraries are packaged in the APK. Java classes from zwocamera.jar are compiled into the APK. They are used to connect to and capture images from supported ZWO ASI cameras. The SDK archive and standalone SDK files are not separate Astro Camera VR release assets.
+The Astro Camera VR MIT license applies to the app's own source code, not the ZWO SDK components.
+
+Official SDK: https://www.zwoastro.com/software/product-sdk/
+ASISDK_ANDROID.zip SHA-256: 8f4d8b49f03a1109ab704ec00e4da0331ff7da28dc6419dd801350f06f14870d
+
+ZWO Android SDK — 権利情報
+
+提供元：ZWO。対象：Android ARM64（arm64-v8a）。
+公式Android SDKから使用した部品：libASICamera2.so、libzwo_camera.so、zwocamera.jar。
+2つの共有ライブラリをAPKに同梱し、zwocamera.jarのJavaクラスはAPKに組み込んでいます。対応するZWO ASIカメラの接続と撮影に使用します。SDKのZIPとSDK単体のファイルは、Astro Camera VRの公開添付ファイルとしては配布しません。
+Astro Camera VRのMITライセンスはアプリ独自のソースコードに適用され、ZWO SDKの部品には適用されません。
+
+公式SDK取得元：https://www.zwoastro.com/software/product-sdk/
+ASISDK_ANDROID.zipのSHA-256：8f4d8b49f03a1109ab704ec00e4da0331ff7da28dc6419dd801350f06f14870d
+
+ZWO statement / ZWOの発言（原文）
+
+Our original intention is that users can freely use our SDK. We never thought about opening our SDK source code.
+
+Software@ZWO, "ASI ZWO Android Sdk Critical Bugs", ZWO User Forum
+https://bbs.zwoastro.com/d/16038/5

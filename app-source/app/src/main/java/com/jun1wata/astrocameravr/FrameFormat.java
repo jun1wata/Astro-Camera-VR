@@ -1,6 +1,6 @@
 package com.jun1wata.astrocameravr;
 
-/** Packed SDK frames. The current live path accepts only the configured 8-bit format. */
+/** Packed SDK frames. LIVE supports RAW8 and single-channel RAW16. */
 record FrameFormat(int width, int height, int bits, int channels, int stride, int payloadBytes,
                    Rect roi, int binX, int binY, BayerDetection.Pattern bayer,
                    BayerDetection.Basis bayerBasis, Integer readMode, long connectionGeneration,
@@ -28,6 +28,10 @@ record FrameFormat(int width, int height, int bits, int channels, int stride, in
 
     boolean allowsSdkBytes(long bytes) {
         return bits == 8 && bytes >= payloadBytes && bytes <= MAX_SDK_BYTES;
+    }
+
+    boolean allowsLiveSdkBytes(long bytes) {
+        return allowsSdkBytes(bytes) || allowsStillSdkBytes(bytes);
     }
 
     boolean allowsStillSdkBytes(long bytes) {

@@ -8,3 +8,5 @@
 - Windows InstallerはAuthenticode未署名です。公開SHA-256でファイルを確認し、Windowsセキュリティを有効のまま使用します。警告は取得経路やWindowsのポリシーによって変わります。 [Windowsでの導入](INSTALL_JA.md)
 - 同一版は上書き更新を省略します。署名の異なるアプリの入れ替えでは設定・画像が失われる場合があります。同意する前に共有ストレージへの移動結果を確認してください。
 - 太陽観測は光学系の安全確認が必要です。適切な太陽観測用フィルターを光学系の前面に固定してください。撮像画像やQuestの利用で、光学系が安全になるわけではありません。 [NASAの太陽観測安全情報](https://science.nasa.gov/eclipses/safety/)
+
+- ZWO ASIの実機確認はQuest 3のみです。ASI533MC Proの大きなROIはRAW16で減速する場合があります。[機種と機能別の結果](COMPATIBILITY_JA.md)

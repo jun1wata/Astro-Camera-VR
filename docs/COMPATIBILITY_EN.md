@@ -2,39 +2,44 @@
 
 [日本語](COMPATIBILITY_JA.md) · [Back to README](../README.md)
 
-**For a camera you can use now, choose the QHY5III585C (color). 16-bit stills, SER recording to an external SSD, and flat correction were verified with this camera on Meta Quest 2, 3, and 3S in v71.** The similarly named **QHY5III585M (monochrome camera) has not been verified for capture**.
+## QHY
 
-## Tested camera and headset combinations
+| Camera | LIVE | Stills | SER to SSD |
+| --- | :---: | :---: | :---: |
+| QHY5III585C | ○ | ○ | ○ |
+| QHY5III585M | △ | △ | △ |
+| QHY5III462M / 678M | △ | △ | △ |
+| QHY5III462C / 678C | △ | △ | △ |
+| QHY5III174C / 174M, 178C / 178M, 200M, 290C / 290M, 568C / 568M | △ | △ | △ |
+| QHY5II and unlisted QHY models | × | × | × |
 
-**Public v71 check (December 13, 2026):** The [GitHub release](https://github.com/jun1wata/Astro-Camera-VR/releases/tag/v0.2.10.31) was downloaded on a second Windows PC, and basic operation was verified with a QHY5III585C on Quest 3 / 3S. Additional hardware checks on Quest 2 and Quest 3S also confirmed 16-bit stills, SER recording, and flat correction.
+QHY5III585C: 8-/16-bit stills and SER were verified on Quest 3, and 16-bit stills and SER on Quest 2 and 3S in v71.
 
-| Camera and headset | LIVE view | 16-bit stills | SER recording to an external SSD and flat correction |
-| --- | --- | --- | --- |
-| **QHY5III585C + Quest 3** | **Verified** | **Verified** | **Verified** |
-| **QHY5III585C + Quest 2** | **Verified** | **Verified** | **Verified** |
-| **QHY5III585C + Quest 3S** | **Verified** | **Verified** | **Verified** |
-| **Quest Pro and other headsets** | Not tested | Not tested | Not tested |
+## ZWO ASI
 
-LIVE means viewing the camera feed in real time inside Quest. The monochrome display option changes how the color camera's image is shown; it does not imply support for a monochrome camera. Installation with the Windows Installer was also verified on Quest 2, 3, and 3S.
+| Camera | LIVE | Stills | SER to SSD |
+| --- | :---: | :---: | :---: |
+| ASI533MC Pro | ○ | ○ | ○ |
+| ASI290MM Mini | ○ | ○ | ○ |
+| ASI120MM Mini | ○ | △ | △ |
+| ASI120MM-S, ASI120MC-S, ASI174MM Mini, ASI220MM Mini | △ | △ | △ |
+| ASI178MM, ASI178MC, ASI224MC, ASI290MM, ASI290MC | △ | △ | △ |
+| ASI462MM, ASI462MC, ASI585MC, ASI662MC, ASI678MM, ASI678MC | △ | △ | △ |
+| ASI183MM Pro, ASI183MC Pro, ASI294MM Pro, ASI294MC Pro, ASI533MM Pro, ASI585MC Pro | △ | △ | △ |
+| ASI2400MC Pro, ASI2600MM Pro, ASI2600MC Pro, ASI6200MM Pro, ASI6200MC Pro | △ | △ | △ |
 
-SER recording and flat correction are available in **v0.2.10.31 (v71)**. For SER recording to an external SSD, connect the QHY camera and external SSD through a USB 3 hub with PD power. [User guide](USER_GUIDE_EN.md)
+**○ Hardware verified · △ May work (not hardware-tested) · × Not supported**
 
-## What you can try with your QHY camera
+△ means the feature can be tried but is not guaranteed.
 
-**If you own a model listed below, you can try 8-bit LIVE in v71.** Check whether you can see the camera feed in Quest first. If the app confirms RAW16 output and its image layout, you can also try **16-bit stills, SER recording to SSD, and flat correction**. These additional models have not yet been tested on hardware; the table explains what is possible to try and why. If prompted during connection, the app loads startup data into temporary camera memory only with your approval. It does not rewrite the camera firmware.
+The △ rows list test candidates named in the ARM64 library of the [official ZWO Android SDK](https://www.zwoastro.com/software/product-sdk/) used here. Recognition and capture on Quest are unverified. Unlisted models are unclassified.
 
-| Camera | What may work and why |
-| --- | --- |
-| **QHY5III585M** | **Start by trying monochrome LIVE.** It shares the app’s USB connection path with the verified 585C. If LIVE works, try a 16-bit still or monochrome SER next. |
-| **QHY5III462M / 678M** | **Monochrome LIVE is worth trying.** v71 has model-specific startup and connection handling. Try stills, SER, and flats if the RAW16 check passes. |
-| **QHY5III462C / 678C** | **Try 8-bit LIVE first.** If the camera reports its Bayer pattern, try color preview, and color SER if RAW16 is available. |
-| **QHY5III174C / 174M, 178C / 178M, 200M, 290C / 290M, 568C / 568M** | **Try 8-bit LIVE on the listed variants.** v71 has startup and connection handling for them. If your model provides RAW16, start with a 16-bit still. |
-| **QHY5II and other unlisted QHY models** | **Outside the trial.** The app may identify some models without being able to capture from them. |
+ZWO results marked ○ are for Quest 3. On ASI120MM Mini, only 16-bit LIVE was verified. ZWO capture on Quest 2 and 3S has not been tested.
 
-## Not supported in this version
+## Known limitations
 
-ZWO ASI (including ASI533MC Pro), SVBONY, Player One, ToupCam, generic USB webcams, and Canon/Sony mirrorless cameras cannot capture with this version. **If you are buying a camera specifically for Astro Camera VR, choose a hardware-verified pairing.**
-
-If you try connecting an untested camera you already own, open **Diag** and report the full camera model, your Quest model, and the last stage that worked: recognition, connection, or LIVE.
+- QHY5III585C can drop frames when saving 2892×2180 8-bit SER.
+- ASI533MC Pro can slow down at larger 16-bit ROIs. Try 2560×2560 or smaller if capture speed matters.
+- Quest Pro is untested. SVBONY, Player One, ToupCam, standard USB webcams and Canon/Sony mirrorless cameras are outside the scope of this version.
 
 [Report camera compatibility](https://github.com/jun1wata/Astro-Camera-VR/issues/new?template=camera_compatibility.yml) · [Known limitations](LIMITATIONS_EN.md) · [Model identification data for developers](../app-source/config/usb-camera-profiles.json)

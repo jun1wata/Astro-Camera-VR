@@ -32,6 +32,7 @@ final class Ser16 {
     volatile boolean settingsFailed;
     volatile boolean serSaved;
     private final int width, height, color, bytes;
+    final int bits;
     private final Thread thread;
     private static final int CHUNK = 8192;
     private final java.util.ArrayList<long[]> times = new java.util.ArrayList<>();
@@ -66,6 +67,12 @@ final class Ser16 {
     }
 
     Ser16(Target target, int width, int height, int color, Flat16 flat, SerRecordingInfo info) throws IOException {
+        this(target, width, height, color, flat, info, 16);
+    }
+
+    Ser16(Target target, int width, int height, int color, Flat16 flat, SerRecordingInfo info, int bits) throws IOException {
+        if (bits != 8 && bits != 16) throw new IllegalArgumentException("SER pixel depth");
+        this.bits = bits;
         recordingInfo = info;
         prefix = info == null ? "AVR_" + System.currentTimeMillis() + (flat == null ? "" : "_flat")
                 : target.reserveStem(info.stem());
@@ -74,7 +81,7 @@ final class Ser16 {
         this.width = width;
         this.height = height;
         this.color = color;
-        bytes = Math.multiplyExact(Math.multiplyExact(width, height), 2);
+        bytes = Math.multiplyExact(Math.multiplyExact(width, height), bits / 8);
         if (target.space() < bytes + 67108864L) throw new IOException("SSD space");
         for (int i = 0; i < 3; i++) free.add(ByteBuffer.allocateDirect(bytes));
         open();
@@ -121,12 +128,12 @@ final class Ser16 {
                     long local = utc + TimeZone.getDefault().getOffset((utc-621355968000000000L)/10000)*10000L;
                     ByteBuffer h = ByteBuffer.allocate(178).order(ByteOrder.LITTLE_ENDIAN);
                     h.put("LUCAM-RECORDER".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
-                    h.putInt(0).putInt(color).putInt(0).putInt(width).putInt(height).putInt(16).putInt(0);
+                    h.putInt(0).putInt(color).putInt(0).putInt(width).putInt(height).putInt(bits).putInt(0);
                     h.position(162);
                     h.putLong(local).putLong(utc);
                     writeAll(file, h.array());
                 }
-                if (flatApplier != null) flatApplier.apply(p.pixels());
+                if (flatApplier != null) flatApplier.apply(p.pixels(), bits);
                 while (p.pixels().hasRemaining())
                     if (file.write(p.pixels()) <= 0) throw new IOException("SSD write");
                 times.get(count / CHUNK)[count % CHUNK] = p.utc();
@@ -171,7 +178,7 @@ final class Ser16 {
             long last = times.get(finalIndex / CHUNK)[finalIndex % CHUNK];
             try {
                 byte[] text = recordingInfo.format(width, height, color, count, dropped, repeats,
-                        first, last, !error.isEmpty()).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                        first, last, !error.isEmpty(), bits).getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 target.metadata(prefix + ".CameraSettings.txt", text);
             } catch (IOException | RuntimeException e) {
                 settingsFailed = true;
@@ -184,7 +191,7 @@ final class Ser16 {
     String stop() {
         closing = true;
         try { thread.join(4000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-        return "SER16 " + written + " frames / drop " + dropped + " "
+        return "SER" + bits + " " + written + " frames / drop " + dropped + " "
                 + (thread.isAlive() ? "SSD finalizing" : error.isEmpty() ? (serSaved ? filename() : "no valid frames") : error);
     }
 }

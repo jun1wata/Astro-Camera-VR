@@ -25,18 +25,20 @@ final class RgbHistogram {
     boolean due(long now) { return update.due(now); }
 
     Bundle collect(ByteBuffer raw, int width, int height, BayerDetection.Pattern phase, long now,
-                   long frame, long trial) {
+                   long frame, long trial, int bits) {
         long begin = SystemClock.elapsedRealtimeNanos();
         // The verified SDK RAW8/1ch frame has contiguous rows (metadata width in bytes).
         boolean monochrome = phase == null;
-        int cells = monochrome ? MonoHistogram.sample(raw, width, height, output)
+        var raw16 = bits == 16 ? AsiRawHistogram.sample(raw, width, height, monochrome ? -1 : phase.redY == 0 ? (phase.redX == 0 ? 0 : 2) : (phase.redX == 0 ? 3 : 1), 2) : null;
+        int cells = raw16 != null ? raw16.cells() : monochrome ? MonoHistogram.sample(raw, width, height, output)
                 : ((width + 14) / 16) * ((height + 14) / 16);
-        long histogramNs = monochrome ? SystemClock.elapsedRealtimeNanos() - begin
+        long histogramNs = (raw16 != null || monochrome) ? SystemClock.elapsedRealtimeNanos() - begin
                 : sampleRaw(raw, width, height, width, phase.redX, phase.redY, counters, output);
         long nativeCallNs = SystemClock.elapsedRealtimeNanos() - begin;
         if (histogramNs < 0 || cells <= 0) return null;
         Bundle result = new Bundle();
-        result.putIntArray("bins", output);
+        result.putIntArray("bins", raw16 != null ? raw16.bins() : output);
+        result.putInt("sampleBits", bits);
         result.putInt("cells", cells);
         result.putBoolean("monochrome", monochrome);
         result.putLong("histogramNs", histogramNs);

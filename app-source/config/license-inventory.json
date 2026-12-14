@@ -132,21 +132,27 @@
     "bytes": 302
   },
   "THIRD_PARTY_NOTICES.txt": {
-    "sha256": "faf94e8e138b3fcf7a8904898df48db9cb0f406e6a1b9742d888204a0965600f",
-    "version": "Stage 2.9.1",
+    "sha256": "9038e2c0fc5997eccac8b79e69a4fc1cb97e88a9e3532f633b36c56cc91c9c97",
+    "version": "0.2.11.0",
     "source": "Project-authored explanatory notice",
-    "bytes": 4040
+    "bytes": 4271
   },
   "THIRD_PARTY_NOTICES_JA.txt": {
-    "sha256": "79d2905fe05c4f98e2e0d9b49d7fd849b6674586dd94a6aef09787175bbff503",
-    "version": "Stage 2.9.1",
+    "sha256": "aa08fc653e9a3b1a9e207a196ce60affccc929e1e1763d987b952b844e2fa21c",
+    "version": "0.2.11.0",
     "source": "Project-authored explanatory notice",
-    "bytes": 4202
+    "bytes": 4427
   },
   "INDEX.txt": {
-    "sha256": "0e9947e34395c395b3f112bb860b7efb9d8e4c3156958876a342f35180f4d252",
-    "bytes": 2626,
-    "version": "Stage 2.8.12",
+    "sha256": "f557feea152c85aac87ccc63d31fe67249576691b326bd48802f7c54acf147f1",
+    "bytes": 2763,
+    "version": "0.2.11.0",
     "source": "Project index"
+  },
+  "zwo/RIGHTS.txt": {
+    "sha256": "6c1dfb23fdfb50194567cd9c969cc6f851123478c10311a8b664e65641cb938c",
+    "bytes": 1774,
+    "source": "https://bbs.zwoastro.com/d/16038/5",
+    "version": "0.2.11.0"
   }
 }

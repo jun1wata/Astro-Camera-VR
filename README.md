@@ -1,10 +1,10 @@
 # Astro Camera VR
 
-<a href="https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe"><img src="https://img.shields.io/badge/Download%20Windows%20Installer-0078D4?style=for-the-badge" alt="Download Windows Installer 1.0.8.0 (.exe)" height="36"></a>
+<a href="https://github.com/jun1wata/Astro-Camera-VR/releases/download/v0.2.11.0/Astro-Camera-VR-Installer.exe"><img src="https://img.shields.io/badge/Download%20Windows%20Installer-0078D4?style=for-the-badge" alt="Download Windows Installer 1.0.9.0 (.exe)" height="36"></a>
 
-**[Download Windows Installer 1.0.8.0 (.exe)](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · Free · About 87 KB
+**[Download Windows Installer 1.0.9.0 (.exe)](https://github.com/jun1wata/Astro-Camera-VR/releases/download/v0.2.11.0/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · Free · About 87 KB
 
-**Use Installer 1.0.8.0 above for v71 (v0.2.10.31).** Older installers cannot fetch v71. [Release](https://github.com/jun1wata/Astro-Camera-VR/releases/tag/v0.2.10.31)
+**Use Windows Installer 1.0.9.0 to update to v0.2.11.0.** [Release](https://github.com/jun1wata/Astro-Camera-VR/releases/tag/v0.2.11.0)
 
 1. Download the Installer EXE to your PC. This is the only file you need to download.
 2. Connect your Quest to your PC using a USB data cable.
@@ -18,7 +18,7 @@ On first use, follow the [installation guide](docs/INSTALL_EN.md) to enable Ques
 
 ## 1. Overview
 
-Astro Camera VR shows images from a QHYCCD astronomy camera connected by USB in the Meta Quest virtual space. The camera connects directly to Quest over USB, so observing requires neither a PC nor a controller box such as ASIAir or SynLink. Use a PC to install and update the app. The app was developed for detailed viewing of targets such as the Sun in H-alpha, particularly in bright outdoor conditions.
+Astro Camera VR shows images from a supported QHYCCD or ZWO ASI astronomy camera connected by USB in the Meta Quest virtual space. The camera connects directly to Quest over USB, so observing requires neither a PC nor a controller box such as ASIAir or SynLink. Use a PC to install and update the app. The app was developed for detailed viewing of targets such as the Sun in H-alpha, particularly in bright outdoor conditions.
 
 ![View inside Quest showing the Astro Camera VR LIVE screen next to a telescope](images/quest_vrimage.jpeg)
 
@@ -27,7 +27,7 @@ Astro Camera VR shows images from a QHYCCD astronomy camera connected by USB in 
 ## 2. Features
 
 - View live images and adjust capture and display settings directly in Quest
-- 16-bit stills and RAW16 SER recording to an external SSD on supported cameras, with optional flat correction for LIVE and SER
+- Choose 8- or 16-bit LIVE capture, stills and SER recording to SSD, with optional flat correction.
 - Saved-image browsing, diagnostic exports, and camera compatibility reports
 - Easy installation on Quest with the Windows Installer
 
@@ -36,11 +36,11 @@ Astro Camera VR shows images from a QHYCCD astronomy camera connected by USB in 
 
 ## 3. Supported devices and requirements
 
-**Meta Quest 2, 3, 3s with QHY5III585C** is the only camera and headset combination verified in hardware. See the table for camera connection support based on the QHY SDK. The Windows Installer was tested on **Windows 11 x64**. Windows Installer installation and application operation were verified on **Meta Quest 2, Meta Quest 3, and Meta Quest 3S**. [Compatibility table](docs/COMPATIBILITY_EN.md)
+**QHY5III585C** was verified on Quest 2, 3 and 3S in the previous release. **ZWO ASI533MC Pro and ASI290MM Mini** were tested on Quest 3 for LIVE, 8-/16-bit stills and SER to SSD. **ASI120MM Mini** was verified for LIVE only. The installer is for Windows 11 x64. [Compatibility](docs/COMPATIBILITY_EN.md)
 
 ## 4. Equipment
 
-Prepare a verified Quest and QHY camera and a USB data cable. Use a powered USB hub and an external power supply for stable operation. Initial setup requires a Windows 11 x64 PC and an internet connection.
+Prepare a verified Quest and supported camera and a USB data cable. Use a powered USB hub and an external power supply for stable operation. Initial setup requires a Windows 11 x64 PC and an internet connection.
 
 ![Quest, astronomy camera, USB hub, power adapter and cables](images/system_image.jpg)
 
@@ -52,11 +52,11 @@ In the Meta Horizon mobile app, open the settings for your configured Quest and 
 
 ## 6. Install with the Windows Installer
 
-Connect Quest to the PC over USB. Download **[Astro-Camera-VR-Installer.exe](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)**. Run the Installer and select **Install**. It downloads the APK from GitHub and obtains Google's official Platform-Tools when needed. It verifies the APK hash and signing certificate before installation. Wait for 100% and the completion screen, then select **Finish**. To get the APK without connecting Quest, select **Download APK Only**. [Installation guide](docs/INSTALL_EN.md)
+Connect Quest to the PC over USB. Download **[Astro-Camera-VR-Installer.exe](https://github.com/jun1wata/Astro-Camera-VR/releases/download/v0.2.11.0/Astro-Camera-VR-Installer.exe)**. Run the Installer and select **Install**. It downloads the APK from GitHub and obtains Google's official Platform-Tools when needed. It verifies the APK hash and signing certificate before installation. Wait for 100% and the completion screen, then select **Finish**. To get the APK without connecting Quest, select **Download APK Only**. [Installation guide](docs/INSTALL_EN.md)
 
-## 7. Connect the QHY camera
+## 7. Connect the camera
 
-After installation, disconnect the USB cable between the PC and Quest. Connect the QHY camera to Quest. When asked, grant USB access and select which app should open when the camera is connected. To launch the app yourself, open **Library → Unknown Sources** and select **Astro Camera VR**. Supply power through a USB hub as needed. [Meta’s official guide](https://developers.meta.com/vr/documentation/android-apps/enable-developer-mode/)
+After installation, disconnect the USB cable between the PC and Quest. Connect the camera to Quest. When asked, grant USB access and select which app should open when the camera is connected. To launch the app yourself, open **Library → Unknown Sources** and select **Astro Camera VR**. Supply power through a USB hub as needed. [Meta’s official guide](https://developers.meta.com/vr/documentation/android-apps/enable-developer-mode/)
 
 ## 8. Basic operation
 
@@ -70,17 +70,17 @@ Press Connect on the app screen and wait for the live image to appear. You can s
 
 ## 9. Capture settings
 
-Exposure is measured in microseconds (µs). When supported, adjust exposure and gain with the LIVE sliders. The ▲ and ▼ buttons next to each value change exposure by 100 µs and gain or offset by 1 per press, within the camera's supported range. **USB Traffic** changes the balance between capture rate and CPU load; adjusting it may briefly pause LIVE. Brightness, contrast, and gamma affect the display only.
+Exposure is measured in microseconds (µs). When supported, adjust exposure and gain with the LIVE sliders. The ▲ and ▼ buttons next to each value change exposure by 100 µs and gain or offset by 1 per press, within the camera's supported range. Adjust **USB Traffic** on QHY; LIVE may pause briefly. On ZWO, **Capture Slowdown** at 0 adds no pacing. Increase it to slow capture. USB bandwidth is managed automatically. Brightness, contrast, and gamma affect the display only.
 
 The app remembers exposure, gain, offset, USB Traffic, ROI, and the Monochrome/Color selection. Camera settings are applied on connection. If the saved ROI is unavailable, the app selects a supported one. [Operation manual](docs/USER_GUIDE_EN.md)
 
 ## 10. Save and review images
 
-Use **Still Image** to save a 16-bit RAW + PNG still when the camera supports RAW16. Wait for the capture to finish and LIVE to return. Select **Preview** after disconnecting to browse saved images on Quest.
+Under **Image bit depth**, select **8** or **16** if supported. The app remembers the selection and uses it for LIVE capture, stills and SER. **Still Image** saves RAW, PNG and a capture-settings TXT. Wait for the capture to finish and LIVE to return. Select **Preview** after disconnecting to browse saved images on Quest.
 
-### Record RAW16 SER to an external SSD
+### Record SER to an external SSD
 
-On Quest 2, 3, or 3S, connect the QHY camera and an exFAT SSD through a USB 3 hub with PD power. Select a writable location on the SSD with **Drive**. Recordings and still copies on the SSD are grouped by the Quest's local date.
+On Quest 2, 3, or 3S, connect the supported camera and an exFAT SSD through a USB 3 hub with PD power. Select a writable location on the SSD with **Drive**. Recordings and still copies on the SSD are grouped by the Quest's local date.
 
 1. Connect the camera and start LIVE. Press **SER録画** (Record SER) when the button is available.
 2. Watch the LIVE image and the status line. The FPS display uses the capture timestamps from the last three seconds; the saved-frame count and drops are shown separately.

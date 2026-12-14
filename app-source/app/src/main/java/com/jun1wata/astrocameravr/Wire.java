@@ -14,6 +14,7 @@ final class Wire {
             LIVE_CONTROL_INFO = 28, LIVE_CONTROL_RESULT = 29, ZOOM_ACK = 30, HISTOGRAM = 31,
             ROI_INFO = 32, ROI_SAVING = 33, CAMERA_CHOICES = 34, TRAFFIC_RESULT = 35, DIAGNOSTIC = 36,
             TRIAL_CONSENT_REQUIRED = 37, TRIAL_PASSED = 38, DIAGNOSTIC_VALUES = 39, SSD_REMOVE_RESULT = 40;
+    static final int CAPTURE_BITS = 41, CAPTURE_BITS_RESULT = 42;
     static final String GENERATION = "generation";
     static final String FORMAT_GENERATION = "formatGeneration";
 

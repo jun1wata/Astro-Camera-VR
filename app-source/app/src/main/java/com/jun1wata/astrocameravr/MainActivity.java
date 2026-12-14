@@ -94,6 +94,10 @@ public final class MainActivity extends Activity {
     private boolean connected, interactive, live, stalled;
     private Preview preview;
     private Button serButton, ssdButton, flatButton, ejectButton;
+    private android.widget.CheckBox capture8, capture16;
+    private int captureBits = 8;
+    private boolean raw8Available=true;
+    private boolean changingBits;
     private boolean ejectPending;
     private android.widget.CheckBox flatCheck;
     private boolean applyingFlatState;
@@ -154,11 +158,23 @@ public final class MainActivity extends Activity {
     private int contrastValue = PreviewGamma.CONTRAST_DEFAULT;
     private int gammaValue = PreviewGamma.DEFAULT;
 
+    private static final String ASI_TRAFFIC_PREF = "asi_capture_slowdown";
+    private UsbDevice asiPermissionDevice;
+    private long asiGeneration;
     private final BroadcastReceiver usbEvents = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             String action = intent.getAction();
             if (permissionAction.equals(action)) {
-                permissionResult(intent);
+                if (asiPermissionDevice != null) {
+                    UsbDevice expected = asiPermissionDevice;
+                    if (permissionToken != intent.getIntExtra("token", 0)) return;
+                    UsbDevice approved = CaptureService.usbExtra(intent);
+                    asiPermissionDevice = null;
+                    cancelPermission();
+                    if (CaptureService.matches(expected, approved) && usb.hasPermission(approved))
+                        bindAsi(approved);
+                    else fail(AppText.get(R.string.usb_permission_denied));
+                } else permissionResult(intent);
             } else {
                 if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(action)) {
                     UsbDevice removed = CaptureService.usbExtra(intent);
@@ -169,6 +185,7 @@ public final class MainActivity extends Activity {
                         buttons();
                         link.transmit(ABANDON, null);
                     }
+                    if (CaptureService.matches(asiPermissionDevice, removed)) asiPermissionDevice = null;
                     if (CaptureService.matches(requestingDevice, removed)) {
                         cancelPermission();
                         fail(AppText.get(R.string.usb_permission_detach));
@@ -312,7 +329,7 @@ public final class MainActivity extends Activity {
         boolean hasRuntime = false;
         for (UsbDevice d : usb.getDeviceList().values()) {
             UsbCameraProfiles.Role role = CaptureService.usbRole(d);
-            if (role == null && UsbCameraProfiles.PROFILES.stream().noneMatch(p -> p.vid() == d.getVendorId())) continue;
+            if (role == null && !AsiLiveService.matches(d) && UsbCameraProfiles.PROFILES.stream().noneMatch(p -> p.vid() == d.getVendorId())) continue;
             UsbCameraProfiles.Profile observed = UsbCameraProfiles.observedProfile(d.getVendorId(), d.getProductId());
             if (observations.size() < 8) {
                 observations.add(DiagnosticSnapshot.read(DiagnosticSnapshot.usb(d, usb.hasPermission(d), observed)));
@@ -372,6 +389,8 @@ public final class MainActivity extends Activity {
             return;
         }
         List<UsbDevice> devices = candidates(null, null);
+        for (UsbDevice device : usb.getDeviceList().values())
+            if (AsiLiveService.matches(device)) devices.add(device);
         UsbSession.Choice choice = UsbSession.choice(devices);
         if (choice == UsbSession.Choice.NONE) {
             usbDiagnostic("usb_selection", "blocked", "no_eligible_runtime_or_boot", 0);
@@ -386,7 +405,8 @@ public final class MainActivity extends Activity {
     }
 
     private void connectSelected(UsbDevice target) {
-        connectSelected(target, false);
+        if (AsiLiveService.matches(target)) requestAsi(target);
+        else connectSelected(target, false);
     }
 
     private void connectSelected(UsbDevice target, boolean trialRamApproved) {
@@ -444,7 +464,7 @@ public final class MainActivity extends Activity {
         String[] labels = new String[devices.size()];
         for (int i = 0; i < labels.length; i++) {
             UsbDevice d = devices.get(i);
-            labels[i] = CaptureService.usbKey(d).profile().family() + "  " + usbPair(d)
+            labels[i] = (AsiLiveService.matches(d) ? AsiLiveService.label(d) : CaptureService.usbKey(d).profile().family()) + "  " + usbPair(d)
                     + "\n" + d.getDeviceName();
         }
         cameraDialog = new AlertDialog.Builder(this)
@@ -518,6 +538,42 @@ public final class MainActivity extends Activity {
         requestingDevice = null;
     }
 
+    private void requestAsi(UsbDevice d) {
+        if (usb.hasPermission(d)) {bindAsi(d);return;}
+        asiPermissionDevice = requestingDevice = d;
+        int token = ++permissionToken;
+        Intent callback = new Intent(permissionAction).setPackage(getPackageName()).putExtra("token",token);
+        int flags = PendingIntent.FLAG_ONE_SHOT;
+        if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
+        permission = PendingIntent.getBroadcast(this,token,callback,flags);
+        try {
+            status.setText(AppText.get(R.string.usb_permission_wait) + AsiLiveService.label(d));
+            usb.requestPermission(d,permission);buttons();
+        } catch (RuntimeException e) {
+            asiPermissionDevice = null;cancelPermission();
+            fail(AppText.get(R.string.usb_permission_error)+e.getMessage());
+        }
+    }
+
+    private void bindAsi(UsbDevice d) {
+        if (!CaptureService.matches(d, usb.getDeviceList().get(d.getDeviceName()))) {
+            fail(AppText.get(R.string.usb_changed));return;
+        }
+        connectSettings = new Bundle();
+        connectSettings.putInt("captureBits", getPreferences(MODE_PRIVATE).getInt(AsiLiveService.settingKey("asiCaptureBits",d),16));
+        connectSettings.putBoolean("asiColor",requestedDisplayMode == PreviewDisplayMode.COLOR);
+        connectSettings.putInt("asiTraffic",cameraPreferences.getInt(AsiLiveService.settingKey(ASI_TRAFFIC_PREF,d),0));
+        CaptureService.writeTone(connectSettings,toneSettings());
+        asiGeneration = Math.max(asiGeneration+1,SystemClock.elapsedRealtime());
+        Link next = new Link(d,asiGeneration);
+        next.autoStartSent = true;
+        link = next;
+        status.setText(AsiLiveService.label(d) + ": connecting");buttons();
+        if (!bindService(new Intent(this,AsiLiveService.class),next,Context.BIND_AUTO_CREATE)){
+            link=null;fail(AppText.get(R.string.service_start_failed));
+        }
+    }
+
     private void bind(UsbDevice device) {
         if (!selectedDevicePresent(device)) return;
         Link next = new Link(device, usbSession.generation());
@@ -569,7 +625,8 @@ public final class MainActivity extends Activity {
             }));
         }
 
-        boolean boot() { return CaptureService.usbRole(device) == UsbCameraProfiles.Role.BOOT; }
+        boolean asi() { return AsiLiveService.matches(device); }
+        boolean boot() { return !asi() && CaptureService.usbRole(device) == UsbCameraProfiles.Role.BOOT; }
 
         boolean transmit(int command, Bundle data) {
             Bundle message = data == null ? new Bundle() : data;
@@ -601,6 +658,12 @@ public final class MainActivity extends Activity {
     private void process(Link source, int event, Bundle data) {
         if (data.getLong(GENERATION) != source.generation) return;
         switch (event) {
+            case AsiLiveService.CLOSED -> {
+                if (!source.asi()) return;
+                source.expectedExit = true;
+                serviceGone(source);
+                status.setText(data.getString("text") == null ? AppText.get(R.string.flat_disconnected) : data.getString("text"));
+            }
             case DIAGNOSTIC -> {
                 String stage = data.getString("stage");
                 String detail = data.getString("detail");
@@ -668,6 +731,8 @@ public final class MainActivity extends Activity {
                 interactive = !disconnectPending && data.getBoolean("interactive");
                 roiSaving = data.getBoolean("roiSaving");
                 raw16Available = data.getBoolean("raw16Available");
+                raw8Available = data.getBoolean("raw8Available",true);
+                captureBits = data.getInt("captureBits", 8);
                 connected = source.mapping != null;
                 bayerAvailable = data.getBoolean("bayerAvailable");
                 bayerUnknown = data.getBoolean("bayerUnknown");
@@ -711,7 +776,8 @@ public final class MainActivity extends Activity {
                 exposureSlider.bindRange(data);
                 gainSlider.bindRange(data);
                 offsetRange = SdkControlRange.from(data.getDoubleArray("offsetRange"));
-                rememberStartedCapture(data);
+                if (!source.asi()) rememberStartedCapture(data);
+                else { exposure.setText(controlValue(data.getDouble("exposure"))); gain.setText(controlValue(data.getDouble("gain"))); }
                 if (offsetRange != null && !liveControls.hasPending(LiveControlQueue.OFFSET)) {
                     double value = data.getDouble("offset", Double.NaN);
                     if (offsetRange.contains(value)) offset.setText(controlValue(value));
@@ -726,7 +792,9 @@ public final class MainActivity extends Activity {
             }
             case HISTOGRAM -> {
                 if (histogramView != null && live && !source.expectedExit && matchesFormat(source, data)) {
-                    histogramView.accept(data, liveTrial, histogramEpoch);
+                    boolean shown = histogramView.accept(data, liveTrial, histogramEpoch);
+                    if (source.asi() && shown && data.getBoolean("firstForMode"))
+                        android.util.Log.i("AvrAsiLive","histogram accepted by UI: mono=" + data.getBoolean("monochrome"));
                 }
             }
             case FRAME -> {
@@ -745,16 +813,25 @@ public final class MainActivity extends Activity {
                 lastMetricsAt = SystemClock.elapsedRealtime();
                 metrics.setText(data.getString("text"));
             }
+            case CAPTURE_BITS_RESULT -> {
+                changingBits = false;
+                captureBits = data.getInt("captureBits", 8);
+                if (data.getBoolean("accepted")) getPreferences(MODE_PRIVATE).edit()
+                        .putInt(source.asi() ? AsiLiveService.settingKey("asiCaptureBits",source.device) : "qhyCaptureBits", captureBits).apply();
+                else status.setText(AppText.get(R.string.capture_depth_failed));
+                buttons();
+            }
             case NOTICE -> {
                 String msg = data.getString("text", "");
-                if (serRecording && msg.startsWith("SER16 REC ")) {
+                if (serRecording && (msg.startsWith("SER16 REC ") || msg.startsWith("SER8 REC "))) {
                     long shown = preview.drawn - serDrawBase;
                     String livePrefix = "LIVE " + shown + " / ";
                     log.addAsync("SER16_DRAW " + livePrefix + msg);
-                    msg = livePrefix + "SER16 " + msg.substring("SER16 REC ".length())
+                    msg = livePrefix + msg.replaceFirst(" REC ", " ")
                             .replaceFirst(" / repeat [0-9]+(?= / fps )", "");
                 }
-                status.setText(msg);
+                status.setText(source.asi() && !trafficWarning.isEmpty() && msg.startsWith("ZWO LIVE")
+                        ? trafficWarning : msg);
             }
             default -> { }
         }
@@ -814,7 +891,7 @@ public final class MainActivity extends Activity {
     }
 
     private boolean canSelectRoi() {
-        return canCapture() && link != null && !link.expectedExit;
+        return canCapture() && link != null && !link.expectedExit && !(link.asi() && serRecording);
     }
 
     private void selectRoi(RoiChoices.Option option) {
@@ -931,6 +1008,8 @@ public final class MainActivity extends Activity {
         flatAvailable = flatReady = flatRecording = false;
         flatStatus.setText(AppText.get(R.string.flat_disconnected));
         raw16Available = disconnectPending = false;
+        captureBits = 8;
+        changingBits = false;
         cancelTrafficInput();
         trafficRequests.clear();
         trafficAccepted = TrafficSetting.UNAVAILABLE;
@@ -1087,6 +1166,7 @@ public final class MainActivity extends Activity {
         if (!trafficReady) return;
         Bundle settings = restartSettings(roiRequested);
         settings.putAll(connectSettings);
+        settings.putInt("captureBits", getPreferences(MODE_PRIVATE).getInt("qhyCaptureBits",8));
         action(START, settings, AppText.get(R.string.live_auto_start));
     }
 
@@ -1198,9 +1278,15 @@ public final class MainActivity extends Activity {
         cameraPreferences.edit().putInt(TRAFFIC_PREFERENCE, value).apply();
     }
 
+    private void saveCurrentTrafficPreference(int value) {
+        if (link != null && link.asi()) cameraPreferences.edit().putInt(AsiLiveService.settingKey(ASI_TRAFFIC_PREF,link.device),value).apply();
+        else saveTrafficPreference(value);
+    }
+
     private boolean canEditConnectedTraffic() {
         return link != null && !link.expectedExit && connected && !stalled && !roiSaving
                 && !disconnectPending && trafficChoices.length > 0
+                && (!link.asi() || (!serRecording && !changingBits))
                 && (interactive || (live && trafficRequests.inFlight()));
     }
 
@@ -1222,7 +1308,7 @@ public final class MainActivity extends Activity {
         if (trafficReady && request.value() == trafficAccepted
                 && (!Double.isFinite(trafficReadback) || SdkControlRange.sameValue(request.value(), trafficReadback))) {
             trafficRequests.complete(request.token());
-            saveTrafficPreference(request.value());
+            saveCurrentTrafficPreference(request.value());
             clearTrafficWarning();
             buttons();
             return;
@@ -1251,7 +1337,9 @@ public final class MainActivity extends Activity {
         boolean accepted = data.getBoolean("accepted");
         if (accepted) {
             trafficAccepted = requested;
-            if (user && !disconnectPending) saveTrafficPreference(requested);
+            if (!user && link != null && link.asi() && !trafficDragging)
+                showTrafficChoices(trafficChoices, requested);
+            if (user && !disconnectPending) saveCurrentTrafficPreference(requested);
             clearTrafficWarning();
         } else {
             if (user) trafficRequests.discard();
@@ -1285,12 +1373,15 @@ public final class MainActivity extends Activity {
     }
 
     private void refreshTrafficControls(boolean pendingConnection) {
-        trafficSlider.setEnabled((!pendingConnection && !savedPaneAttached)
-                || canEditConnectedTraffic());
+        trafficSlider.setEnabled((!pendingConnection && !savedPaneAttached) || canEditConnectedTraffic());
+        boolean asi = link != null && link.asi();
         String text = trafficSelection < 0 ? AppText.get(R.string.traffic_unavailable)
-                : AppText.get(R.string.traffic_label, trafficSelection);
+                : AppText.get(asi ? R.string.asi_speed_label : R.string.traffic_label, trafficSelection);
+        if (link != null && link.asi() && connected && trafficSelection>=0 && Double.isFinite(trafficReadback)) {
+            text += " / " + AppText.get(R.string.asi_traffic_applied, (int)Math.round(trafficReadback));
+        }
         if (connected && trafficChoices.length != 0) {
-            text += "  " + AppText.get(R.string.traffic_bounds, trafficChoices[0],
+            text += asi ? "  (0–80)" : "  " + AppText.get(R.string.traffic_bounds, trafficChoices[0],
                     trafficChoices[trafficChoices.length - 1]);
         }
         trafficLabel.setText(text);
@@ -1359,14 +1450,19 @@ public final class MainActivity extends Activity {
         connect.setEnabled(!pending && !savedPreview.blocksConnect());
         savedPreviewButton.setEnabled(!pending && !live && !roiSaving && !disconnectPending && savedPreview.canToggle());
         disconnect.setEnabled(!disconnectPending && link != null && link.remote != null && !link.expectedExit);
-        save16.setEnabled(canCapture() && raw16Available);
+        save16.setEnabled(canCapture() && !changingBits && !serRecording);
+        capture8.setChecked(captureBits == 8);
+        capture16.setChecked(captureBits == 16);
+        boolean depthEnabled=canCapture() && !changingBits && !serRecording;
+        capture8.setEnabled(depthEnabled && raw8Available);
+        capture16.setEnabled(depthEnabled && raw16Available);
         serButton.setText(serRecording ? "録画停止" : "SER録画");
         ssdButton.setEnabled(!checkingSsd && !roiSaving && !serRecording && !disconnectPending && !ejectPending);
         ejectButton.setEnabled(!ejectPending && !disconnectPending && !serTree.isEmpty());
         ssdButton.setText(AppText.get(checkingSsd ? R.string.capture_drive_checking : R.string.capture_drive));
         // When connected, a tap explains what is blocking recording instead of doing nothing.
         serButton.setEnabled(link != null && link.remote != null && !disconnectPending);
-        boolean calibrationEnabled = canCapture() && raw16Available && flatAvailable;
+        boolean calibrationEnabled = canCapture() && flatAvailable && !changingBits && !serRecording;
         flatButton.setEnabled(calibrationEnabled);
         if (!flatReady && !flatRecording) showFlatChecked(false);
         flatCheck.setEnabled(calibrationEnabled && flatReady);
@@ -1473,9 +1569,14 @@ public final class MainActivity extends Activity {
         if (exposureResult != null) exposureSlider.showResult(exposureResult);
         if (gainResult != null) gainSlider.showResult(gainResult);
         Bundle offsetResult = data.getBundle("offset");
-        rememberAcceptedControl(CapturePreferences.Control.EXPOSURE, exposureResult);
-        rememberAcceptedControl(CapturePreferences.Control.GAIN, gainResult);
-        rememberAcceptedControl(CapturePreferences.Control.OFFSET, offsetResult);
+        if (link != null && link.asi()) {
+            if (exposureResult != null) exposure.setText(controlValue(exposureResult.getDouble("current")));
+            if (gainResult != null) gain.setText(controlValue(gainResult.getDouble("current")));
+        } else {
+            rememberAcceptedControl(CapturePreferences.Control.EXPOSURE, exposureResult);
+            rememberAcceptedControl(CapturePreferences.Control.GAIN, gainResult);
+        }
+        if (link == null || !link.asi()) rememberAcceptedControl(CapturePreferences.Control.OFFSET, offsetResult);
         if (offsetResult != null && !liveControls.hasPending(LiveControlQueue.OFFSET)) {
             double value = offsetResult.getDouble("current", Double.NaN);
             if (offsetRange != null && offsetRange.contains(value)) offset.setText(controlValue(value));
@@ -1729,7 +1830,7 @@ public final class MainActivity extends Activity {
         serTree = getPreferences(MODE_PRIVATE).getString("captureDrive", "");
         ssdButton = button(row, AppText.get(R.string.capture_drive), this::chooseCaptureDrive);
         ejectButton = button(row, AppText.get(R.string.ssd_remove), this::requestDriveRemoval);
-        save16 = button(row, AppText.get(R.string.save_16), () -> saveFrame(16));
+        save16 = button(row, AppText.get(R.string.save_16), () -> saveFrame(captureBits));
         serButton = button(row, "SER録画", () -> {
             if (link == null) return;
             if (serRecording) {
@@ -1746,8 +1847,8 @@ public final class MainActivity extends Activity {
                 serBlocked(roiSaving ? R.string.ser_capture_busy : R.string.ser_live_required);
                 return;
             }
-            if (!raw16Available) {
-                serBlocked(R.string.ser_raw16_required);
+            if (changingBits) {
+                serBlocked(R.string.ser_capture_busy);
                 return;
             }
             if (!captureDriveAvailable()) {
@@ -1756,7 +1857,7 @@ public final class MainActivity extends Activity {
                 return;
             }
             Bundle settings = restartSettings(roiApplied);
-            settings.putInt("saveBits", 16);
+            settings.putInt("saveBits", captureBits);
             settings.putBoolean("serStart", true);
             settings.putBoolean("applyFlat", flatCheck.isChecked() && flatReady);
             settings.putString("serTree", serTree);
@@ -1770,6 +1871,18 @@ public final class MainActivity extends Activity {
         panel.addView(row);
         LinearLayout flatRow = new LinearLayout(this);
         flatRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView bitLabel = label(AppText.get(R.string.capture_depth_label));
+        bitLabel.setSingleLine(true);
+        flatRow.addView(bitLabel, new LinearLayout.LayoutParams(-2, -2));
+        capture8 = depthCheck(flatRow, 8);
+        capture16 = depthCheck(flatRow, 16);
+        float density = getResources().getDisplayMetrics().density;
+        View bitDivider = new View(this);
+        bitDivider.setBackgroundColor(0xff9b9b9b);
+        LinearLayout.LayoutParams dividerLayout = new LinearLayout.LayoutParams(
+                Math.max(1, Math.round(density)), Math.round(24 * density));
+        dividerLayout.setMargins(Math.round(5 * density), 0, Math.round(7 * density), 0);
+        flatRow.addView(bitDivider, dividerLayout);
         flatButton = button(flatRow, AppText.get(R.string.flat_button), this::shootFlat);
         flatCheck = new android.widget.CheckBox(this);
         flatCheck.setText(AppText.get(R.string.flat_check));
@@ -1788,6 +1901,28 @@ public final class MainActivity extends Activity {
         panel.addView(flatRow);
         flatStatus = label(AppText.get(R.string.flat_idle));
         panel.addView(flatStatus);
+    }
+
+    private android.widget.CheckBox depthCheck(LinearLayout row, int bits) {
+        var box = new android.widget.CheckBox(this);
+        box.setText(Integer.toString(bits));
+        box.setContentDescription(AppText.get(bits == 8 ? R.string.capture_depth_8 : R.string.capture_depth_16));
+        box.setSingleLine(true);
+        box.setTextColor(android.graphics.Color.WHITE);
+        box.setButtonTintList(null);
+        box.setButtonDrawable(R.drawable.flat_check_states);
+        row.addView(box, new LinearLayout.LayoutParams(-2, -2));
+        box.setOnClickListener(v -> {
+            if (!changingBits && !serRecording && canCapture() && bits != captureBits
+                    && (bits == 8 || raw16Available) && roiApplied != null && link != null) {
+                Bundle request = restartSettings(roiApplied);
+                request.putInt("captureBits", bits);
+                changingBits = link.transmit(CAPTURE_BITS, request);
+                if (changingBits) status.setText(AppText.get(R.string.capture_depth_changing));
+            }
+            buttons();
+        });
+        return box;
     }
 
     private void requestDriveRemoval() {
@@ -1884,14 +2019,14 @@ public final class MainActivity extends Activity {
     }
 
     private void shootFlat() {
-        if (!canCapture() || !raw16Available || !flatAvailable || roiApplied == null || link == null) return;
+        if (!canCapture() || changingBits || serRecording || !flatAvailable || roiApplied == null || link == null) return;
         if (!captureDriveAvailable()) {
             status.setText(AppText.get(R.string.flat_drive_required));
             chooseCaptureDrive();
             return;
         }
         Bundle settings = restartSettings(roiApplied);
-        settings.putInt("saveBits", 16);
+        settings.putInt("saveBits", captureBits);
         settings.putString("serTree", serTree);
         settings.putBoolean("flatCapture", true);
         if (link.transmit(SAVE, settings)) {
@@ -1959,6 +2094,10 @@ public final class MainActivity extends Activity {
         requestedDisplayMode = mode;
         queueCapturePreference().putBoolean("preview_color", mode == PreviewDisplayMode.COLOR);
         refreshDisplayButtons();
+        if (link != null && link.asi()) {
+            Bundle modeSetting = new Bundle(); modeSetting.putBoolean("asiColor",mode == PreviewDisplayMode.COLOR);
+            link.transmit(SELECT_CAMERA,modeSetting);
+        }
         if (savedPaneAttached) savedPreview.displaySettingsChanged();
         preview.queueZoomRequest();
     }

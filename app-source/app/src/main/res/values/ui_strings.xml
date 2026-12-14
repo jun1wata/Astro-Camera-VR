@@ -175,7 +175,7 @@
     <string name="usb_device_line" formatted="false">"%04x:%04x %s / permission %s\n"</string>
     <string name="usb_enumerating">" / Waiting for runtime enumeration"</string>
     <string name="usb_invalid">"USB connection is invalid."</string>
-    <string name="usb_no_camera">"No supported QHY USB camera found."</string>
+    <string name="usb_no_camera">"No supported QHY or ZWO USB camera found."</string>
     <string name="usb_open_failed">"Could not open the USB device or SDK."</string>
     <string name="usb_permission_denied">"USB permission denied. Select Connect to retry."</string>
     <string name="usb_permission_detach">"USB device detached while waiting for permission."</string>
@@ -186,7 +186,7 @@
     <string name="usb_runtime_choose">"Confirm the re-enumerated camera"</string>
     <string name="usb_runtime_preparing">" Preparing SDK connection"</string>
     <string name="usb_runtime_timeout">"Runtime enumeration timed out. Select Connect to retry."</string>
-    <string name="usb_waiting">"Waiting for a QHY USB device"</string>
+    <string name="usb_waiting">"Waiting for a QHY or ZWO USB camera."</string>
     <string name="value_unavailable">"Unavailable"</string>
     <string name="saved_file_action_failed">Operation failed.</string>
     <string name="trial_title">Camera compatibility trial</string>

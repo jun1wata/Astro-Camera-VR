@@ -196,7 +196,7 @@ namespace AstroInstaller
             ja = code == "ja";
             SetLanguageButton(japanese, ja);
             SetLanguageButton(english, !ja);
-            sidebarHint.Text = "WINDOWS  •  1.0.8.0";
+            sidebarHint.Text = "WINDOWS  •  1.0.9.0";
             sidebarTitle.Text = L("サポート", "Support");
             openLogs.Text = L("ログフォルダーを開く", "Open log folder");
             title.Text = L("Quest にインストール", "Install on Quest");

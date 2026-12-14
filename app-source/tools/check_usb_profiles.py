@@ -87,6 +87,8 @@ def outputs(profiles):
         if policy["attach"]:
             xml += [f'    <usb-device vendor-id="{vendor}" product-id="{pid}" />'
                     for pid in ((boot, runtime) if ram_boot else (runtime,))]
+    # ZWO USB matching is a candidate; the Android ASI SDK verifies the camera after permission.
+    xml.append('    <usb-device vendor-id="0x03c3" />')
     pkg = "com.jun1wata.astrocameravr"
     return {
         JAVA: f"""package {pkg};

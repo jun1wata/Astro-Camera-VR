@@ -17,3 +17,18 @@ Expected production Android ARM64 library SHA-256:
 Run python -B ./replace-libusb-in-apk.py --help for local replacement
 of the shared library in an APK you already have. The tool requires a local
 signing keystore and does not include or acquire any QHY material.
+
+
+ZWO SDK USB path (libusb 1.0.29)
+================================
+The ZWO driver uses lib/arm64-v8a/libusb-1.0.so, distinct from the QHY
+libusb1.0.so. The complete upstream v1.0.29 source is bundled as
+libusb-v1.0.29.zip, including the COPYING file and author notices.
+Upstream tag: https://github.com/libusb/libusb/tree/v1.0.29
+Use build-libusb-zwo.ps1 with Android NDK r27c and a new output directory.
+The build produces the same SONAME; build paths or compiler options can make
+the result byte-different from the binary shipped in the reviewed app.
+Use replace-libusb-in-apk.py with --component zwo for this library.
+Keep the other arguments as in the QHY example. This replaces only the ZWO
+library, aligns the APK and signs it using a key that you control. A different
+key cannot update the officially signed application in place.

@@ -1,0 +1,26 @@
+{
+  "officialPage": "https://www.zwoastro.com/software/product-sdk/",
+  "outerEntry": "ASI_Camera_SDK/ASISDK_ANDROID.zip",
+  "androidZipSha256": "8f4d8b49f03a1109ab704ec00e4da0331ff7da28dc6419dd801350f06f14870d",
+  "files": {
+    "zwocamera.jar": {
+      "sdkEntry": "ASISDK_ANDROID/CameraSDK/libs/zwocamera.jar",
+      "sha256": "d58256f338254caa4534c497d5dcccf502b4502724c165087b7e21b70be782b3"
+    },
+    "include/ASICamera2.h": {
+      "sdkEntry": "ASISDK_ANDROID/CameraSDK/include/ASICamera2.h",
+      "sha256": "56ffefeaf81776bc808abb1299dc24e16a1a5a7cec03e61f42463841006996c9"
+    },
+    "jniLibs/arm64-v8a/libASICamera2.so": {
+      "sdkEntry": "ASISDK_ANDROID/CameraSDK/libs/arm64-v8a/libASICamera2.so",
+      "sha256": "ef327f12863e56f48d7226a211ff9fd90a8b3a16ef71e26b0b2776c13478c988"
+    },
+    "jniLibs/arm64-v8a/libzwo_camera.so": {
+      "sdkEntry": "ASISDK_ANDROID/CameraSDK/libs/arm64-v8a/libzwo_camera.so",
+      "sha256": "5984af1fb1c647436582af79e9871bac434c2d0c944d2bb1b58b59a18ecb65ea"
+    },
+    "jniLibs/arm64-v8a/libusb-1.0.so": {
+      "sha256": "2bf672678e207b4bdd6be04d5553aa51ff059030f1562b9a571e340cfe59ff4f"
+    }
+  }
+}

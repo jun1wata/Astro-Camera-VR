@@ -55,9 +55,9 @@ $wrong.bytes = (Get-Item -LiteralPath $OtherApk).Length
 ExpectError APK_CERTIFICATE { Confirm-ReleaseApk $wrong $OtherApk }
 $wrong = $approved.PSObject.Copy()
 $wrong.versionCode=$real.VersionCode+1
-if ($real.VersionName -ceq '0.2.10.31-qhy-raw16-trial') {
+if ($real.VersionName -in @('0.2.10.31-qhy-raw16-trial','0.2.11.0')) {
     ExpectError RELEASE_METADATA { Confirm-ReleaseApk $wrong $ApkPath }
-    $wrong.versionName='0.2.10.31-stage2.10.31'
+    $wrong.versionName=$real.VersionName.Split('-')[0] + '-stage' + $real.VersionName.Split('-')[0].Substring(2)
 }
 ExpectError APK_VERSION { Confirm-ReleaseApk $wrong $ApkPath }
 $wrong.versionCode=37

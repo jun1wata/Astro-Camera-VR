@@ -2,6 +2,7 @@
 astrocameravr	Astro Camera VR	Astro Camera VR	Project rights and status	独自コードの権利情報	astrocameravr/RIGHTS.txt
 astrocameravr	Astro Camera VR	Astro Camera VR	MIT License original	MITライセンス原文	astrocameravr/LICENSE.txt
 qhyccd	QHYCCD SDK	QHYCCD SDK	Rights information	権利情報	qhyccd/RIGHTS.txt
+zwo	ZWO Android SDK	ZWO Android SDK	Original statement and source	Original statement and source	zwo/RIGHTS.txt
 libusb	libusb v1.0.27	libusb v1.0.27	LGPL 2.1 original	LGPL 2.1原文	libusb/COPYING.txt
 libusb	libusb v1.0.27	libusb v1.0.27	Upstream copyright	上流著作権表示	libusb/COPYRIGHT.txt
 libusb	libusb v1.0.27	libusb v1.0.27	Source and build	対応ソースとビルド	libusb/PROVENANCE.txt

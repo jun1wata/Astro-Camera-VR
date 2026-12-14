@@ -175,7 +175,7 @@
     <string name="usb_device_line" formatted="false">"%04x:%04x %s / 権限 %s\n"</string>
     <string name="usb_enumerating">" / 撮像PIDの列挙待ち"</string>
     <string name="usb_invalid">"USB接続が無効です"</string>
-    <string name="usb_no_camera">"通常接続が許可されたQHYカメラが見つかりません"</string>
+    <string name="usb_no_camera">"対応するQHY／ZWOのUSBカメラが見つかりません。"</string>
     <string name="usb_open_failed">"USBデバイスまたはSDKを開けませんでした。"</string>
     <string name="usb_permission_denied">"USB権限未取得 / CONNECTで再試行"</string>
     <string name="usb_permission_detach">"権限待ちのUSBデバイスが切断されました"</string>
@@ -186,7 +186,7 @@
     <string name="usb_runtime_choose">"再認識したカメラを確認"</string>
     <string name="usb_runtime_preparing">" SDK接続準備"</string>
     <string name="usb_runtime_timeout">"Runtime 再認識タイムアウト / CONNECTで再試行"</string>
-    <string name="usb_waiting">"QHY USBデバイス待ち"</string>
+    <string name="usb_waiting">"QHY／ZWOのUSBカメラを待っています。"</string>
     <string name="value_unavailable">"未取得"</string>
     <plurals name="saved_selected_count">
         <item quantity="other">%1$dファイル選択</item>
@@ -276,4 +276,9 @@
     <string name="trial_raw16_unavailable">16ビット撮影には、カメラのRAW16対応と、モノクロまたはベイヤー配列の確認が必要です。</string>
     <string name="trial_raw16_layout">16ビット画像の形式が確認できなかったため、通常のLIVEに戻します。</string>
     <string name="trial_raw16_memory">16ビット撮影用のメモリーが不足しています。ROIを小さくして再試行してください。</string>
+    <string name="capture_depth_8">8ビット</string>
+    <string name="capture_depth_16">16ビット</string>
+    <string name="capture_depth_changing">撮像ビット深度を切り替え中…</string>
+    <string name="capture_depth_failed">撮像ビット深度を切り替えられませんでした。</string>
+    <string name="capture_depth_label">画像ビット数</string>
 </resources>

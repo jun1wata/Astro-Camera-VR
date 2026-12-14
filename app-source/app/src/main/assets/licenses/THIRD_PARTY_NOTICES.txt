@@ -41,3 +41,10 @@ Kotlin stdlib 2.2.10 and JetBrains Annotations 13.0: Apache License 2.0. Version
 Launcher icon / ランチャーアイコン
 The APK retains the project's independently created app_icon vector.
 APKにはプロジェクトで独自制作した既存のapp_iconを収録しています。
+
+ZWO Android SDK
+
+Our original intention is that users can freely use our SDK.
+
+Software@ZWO, "ASI ZWO Android Sdk Critical Bugs", ZWO User Forum
+https://bbs.zwoastro.com/d/16038/5

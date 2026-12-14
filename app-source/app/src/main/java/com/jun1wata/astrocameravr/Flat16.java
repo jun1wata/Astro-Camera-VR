@@ -61,6 +61,9 @@ final class Flat16 {
     }
 
     static Cached load(InputStream stream, String cameraId) throws IOException {
+        return load(stream,cameraId,MAX_PIXELS);
+    }
+    static Cached load(InputStream stream, String cameraId,int limit) throws IOException {
         var crc = new CRC32();
         var in = new DataInputStream(new CheckedInputStream(stream, crc));
         if (in.readInt() != CACHE_MAGIC) throw new IOException("flat cache format");
@@ -69,7 +72,7 @@ final class Flat16 {
         var key = new Key(in.readInt(), in.readInt(), in.readInt(), in.readInt(), in.readInt(),
                 in.readInt(), in.readInt(), in.readInt());
         long size = (long)key.w() * key.h();
-        if (key.w() < 2 || key.h() < 2 || size > MAX_PIXELS || key.x() < 0 || key.y() < 0
+        if (key.w() < 2 || key.h() < 2 || size > limit || key.x() < 0 || key.y() < 0
                 || key.binX() <= 0 || key.binY() <= 0 || key.readMode() < 0
                 || (key.pattern() != 0 && (key.pattern() < 8 || key.pattern() > 11)))
             throw new IOException("flat cache geometry");
@@ -97,9 +100,10 @@ final class Flat16 {
         private final int planes;
         int count;
 
-        Stack(Key key) {
+        Stack(Key key) { this(key,MAX_PIXELS); }
+        Stack(Key key,int limit) {
             int size = Math.multiplyExact(key.w(), key.h());
-            if (key.w() < 2 || key.h() < 2 || size > MAX_PIXELS) {
+            if (key.w() < 2 || key.h() < 2 || size > limit) {
                 throw new IllegalArgumentException("flat format");
             }
             this.key = key;
@@ -109,7 +113,9 @@ final class Flat16 {
             referenceLight = new double[planes];
         }
 
-        void add(ByteBuffer data) throws Rejected {
+        void add(ByteBuffer data) throws Rejected { add(data, 16); }
+
+        void add(ByteBuffer data, int bits) throws Rejected {
             if (count >= FRAMES) throw new IllegalStateException("stack finished");
             ByteBuffer copy = data.duplicate().order(ByteOrder.LITTLE_ENDIAN);
             copy.clear();
@@ -124,7 +130,7 @@ final class Flat16 {
                         int ix = x + (k & 1), iy = y + (k >> 1);
                         if (ix >= key.w() || iy >= key.h()) continue;
                         int i = iy * (stride / 2) + ix;
-                        int raw = samples.get(i) & 65535;
+                        int raw = bits == 8 ? (copy.get(i) & 255) * 257 : samples.get(i) & 65535;
                         measured[k]++;
                         if (raw >= NEAR_CLIP) clipped[k]++;
                         light[k] += raw;
@@ -140,19 +146,25 @@ final class Flat16 {
                 if (count == 0) referenceLight[k] = mean;
             }
             for (int y = 0, i = 0; y < key.h(); y++) {
-                samples.get(scratch);
-                for (int x = 0; x < scratch.length; x++, i++) sum[i] += scratch[x] & 65535;
+                if (bits == 16) samples.get(scratch);
+                for (int x = 0; x < scratch.length; x++, i++)
+                    sum[i] += bits == 8 ? (copy.get(i) & 255) * 257 : scratch[x] & 65535;
             }
             count++;
         }
 
         byte[] averageRaw() {
+            return averageRaw(16);
+        }
+
+        byte[] averageRaw(int bits) {
             if (count != FRAMES) throw new IllegalStateException("stack unfinished");
-            byte[] bytes = new byte[Math.multiplyExact(sum.length, 2)];
-            for (int i = 0, j = 0; i < sum.length; i++, j += 2) {
+            int bpp = bits / 8;
+            byte[] bytes = new byte[Math.multiplyExact(sum.length, bpp)];
+            for (int i = 0, j = 0; i < sum.length; i++, j += bpp) {
                 int value = (sum[i] + FRAMES / 2) / FRAMES;
-                bytes[j] = (byte)value;
-                bytes[j + 1] = (byte)(value >>> 8);
+                bytes[j] = (byte)(bits == 8 ? (value + 128) / 257 : value);
+                if (bits == 16) bytes[j + 1] = (byte)(value >>> 8);
             }
             return bytes;
         }
@@ -197,6 +209,8 @@ final class Flat16 {
     }
 
     /** Consumer-owned scratch arrays avoid per-frame allocations proportional to the ROI. */
+    int sample8(int index,int value){return Applier.corrected(value,factors[index],255);}
+    int sample16(int index,int value){return Applier.corrected(value,factors[index],65535);}
     final class Applier {
         private final short[] line = new short[key.w()];
         private byte[] displayLine;
@@ -231,7 +245,14 @@ final class Flat16 {
             }
             target.flip();
         }
-        void apply(ByteBuffer pixels) {
+        void apply(ByteBuffer pixels) { apply(pixels, 16); }
+        void apply(ByteBuffer pixels, int bits) {
+            if (bits == 8) {
+                ByteBuffer bytes = pixels.duplicate();
+                int start = bytes.position();
+                for (int i = 0; i < factors.length; i++) bytes.put(start + i, (byte)sample8(i, bytes.get(start + i) & 255));
+                return;
+            }
             ShortBuffer input = pixels.duplicate().order(ByteOrder.LITTLE_ENDIAN).asShortBuffer();
             ShortBuffer output = input.duplicate();
             for (int y = 0, i = 0; y < key.h(); y++) {

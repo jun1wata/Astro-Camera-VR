@@ -18,6 +18,8 @@ final class RgbHistogramView extends View {
     private static final String[] CHANNEL = {"R ", "G ", "B "};
     private static final String[] EMPTY_SATURATION = {"R —", "G —", "B —"};
     private static final String AXIS_LABEL = AppText.get(R.string.histogram_rgb_axis);
+    private static final String[] TICK_TEXT_16={"0","16384","32768","49152","65535"};
+    private int sampleBits=8;
     private final Paint ink = new Paint();
     private final Path[] paths = {new Path(), new Path(), new Path()};
     private final float[] x = new float[HistogramUpdate.BINS];
@@ -79,6 +81,7 @@ final class RgbHistogramView extends View {
     void clear() {
         update.clear();
         bins = null;
+        sampleBits=8;
         monochrome = false;
         measureDraw = false;
         title = AppText.get(R.string.histogram_waiting);
@@ -95,6 +98,7 @@ final class RgbHistogramView extends View {
         if (snapshot == null || snapshot.length != HistogramUpdate.COUNT || cells <= 0
                 || monochrome != data.getBoolean("monochrome")) return false;
         bins = snapshot;
+        sampleBits=data.getInt("sampleBits",8);
         totals[0] = cells;
         totals[1] = monochrome ? 0 : 2 * cells;
         totals[2] = monochrome ? 0 : cells;
@@ -183,10 +187,10 @@ final class RgbHistogramView extends View {
         canvas.drawText(axisLabel, left, 34 * unit, ink);
         for (int i = 0; i < TICKS.length; i++) {
             ink.setTextAlign(i == 0 ? Paint.Align.LEFT : i == TICKS.length - 1 ? Paint.Align.RIGHT : Paint.Align.CENTER);
-            canvas.drawText(TICK_TEXT[i], tickX[i], bottom + 14 * unit, ink);
+            canvas.drawText((sampleBits==16?TICK_TEXT_16:TICK_TEXT)[i], tickX[i], bottom + 14 * unit, ink);
         }
         ink.setTextAlign(Paint.Align.LEFT);
-        canvas.drawText(AppText.get(R.string.histogram_clipping), left, bottom + 26 * unit, ink);
+        canvas.drawText(AppText.get(sampleBits==16 ? R.string.asi_histogram_clipping16 : R.string.histogram_clipping), left, bottom + 26 * unit, ink);
         for (int color = 0; color < (monochrome ? 1 : 3); color++) {
             ink.setColor(monochrome ? Color.WHITE : COLORS[color]);
             String value = bins == null ? (monochrome ? "Y —" : EMPTY_SATURATION[color]) : saturation[color];

@@ -8,3 +8,5 @@
 - The Windows Installer is not Authenticode-signed. Keep Windows protections enabled and verify files using the published SHA-256. Prompts depend on the acquisition path and Windows policy. [Windows installation](INSTALL_EN.md)
 - Same-version update is skipped. Replacement of a differently signed app may lose settings and files. Verify shared-storage copies before accepting replacement.
 - Follow optical safety practices for solar observation. A suitable solar filter must be secured in front of the observing optics. Using camera images or a headset does not ensure optical safety. [NASA solar safety](https://science.nasa.gov/eclipses/safety/)
+
+- ZWO ASI tests used Quest 3 only. Large ROIs on ASI533MC Pro can run much slower in RAW16. See [Compatibility](COMPATIBILITY_EN.md).

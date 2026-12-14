@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Astro Camera VR</string>
+    <string name="capture_depth_8">8-bit</string>
+    <string name="capture_depth_16">16-bit</string>
+    <string name="capture_depth_changing">Switching capture bit depth…</string>
+    <string name="capture_depth_failed">Could not switch capture bit depth.</string>
+    <string name="capture_depth_label">Image bit depth</string>
 </resources>

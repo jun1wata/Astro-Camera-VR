@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(AstroCameraNative LANGUAGES CXX)
+project(AstroCameraNative LANGUAGES C CXX)
+
+add_library(asi_avr SHARED "../../../../camera-adapter/zwo/asi_serial.c")
+target_include_directories(asi_avr SYSTEM PRIVATE "${ASTRO_ASI_SDK}/include")
+target_link_libraries(asi_avr PRIVATE dl)
 
 if(NOT ANDROID OR NOT ANDROID_ABI STREQUAL "arm64-v8a")
     message(FATAL_ERROR "Astro Camera VR camera adapter targets Android arm64-v8a")

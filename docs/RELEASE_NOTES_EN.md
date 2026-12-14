@@ -1,5 +1,8 @@
 # Astro Camera VR 0.2.9.2 — Production build
 
+- [v0.2.11.0](RELEASE_NOTES_v0.2.11.0_EN.md)
+
+
 [日本語](RELEASE_NOTES_JA.md)
 
 Release tag **v0.2.9.2**. Astro Camera VR **0.2.9.2** (versionCode **39**, arm64-v8a), lightweight Windows Installer **1.0.7.4**.

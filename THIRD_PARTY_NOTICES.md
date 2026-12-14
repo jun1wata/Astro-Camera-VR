@@ -22,6 +22,18 @@ The APK dynamically loads unmodified upstream libusb v1.0.27 under LGPL 2.1 or l
 
 APKは公式libusb v1.0.27を動的に読み込みます。LGPL 2.1以降の原文と著作権表示をAPKに収録します。リリースページでは完成APKと併せて完全対応ソース、ビルド・交換・再署名ツール、日英手順を提供します。LGPL 2.1第6条の範囲で、利用者は自己使用のための改変と、その改変をデバッグするためのリバースエンジニアリングを行えます。Androidの上書き更新には同一性を満たす証明書が必要です。既存アプリと証明書が異なる場合は、ご自身の署名鍵を使って別端末で試験してください。 [LGPL原文](licenses/libusb/COPYING.txt) [著作権表示](licenses/libusb/COPYRIGHT.txt) [交換手順](docs/LIBUSB_REPLACEMENT_JA_EN.md)
 
+## ZWO Android SDK / ZWO Android SDK
+
+> Our original intention is that users can freely use our SDK.
+
+[Software@ZWO, “ASI ZWO Android Sdk Critical Bugs,” ZWO User Forum](https://bbs.zwoastro.com/d/16038/5)
+
+## libusb 1.0.29
+
+The ZWO USB path uses libusb 1.0.29 under LGPL 2.1 or later. The QHY USB path separately uses libusb 1.0.27.
+
+ZWO側のUSB通信にはLGPL 2.1以降のlibusb 1.0.29を使用します。QHY側では別にlibusb 1.0.27を使用します。
+
 ## Android and Windows components / その他の構成要素
 
 | Component / 構成要素 | License and scope / ライセンスと範囲 |

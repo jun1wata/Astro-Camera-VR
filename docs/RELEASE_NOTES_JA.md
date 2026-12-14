@@ -1,5 +1,8 @@
 # Astro Camera VR 0.2.9.2 — 製品版
 
+- [v0.2.11.0](RELEASE_NOTES_v0.2.11.0_JA.md)
+
+
 [English](RELEASE_NOTES_EN.md)
 
 リリースタグ **v0.2.9.2**。Astro Camera VR **0.2.9.2**（versionCode **39**、arm64-v8a）、Windows軽量Installer **1.0.7.4**。

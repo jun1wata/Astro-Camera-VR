@@ -11,7 +11,9 @@ final class SerRecordingInfo {
     private static final long UNIX = 621355968000000000L;
     private static final int MAX_CHANGES = 1024;
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH_mm_ss", Locale.ROOT);
-    record Settings(double exposureUs, double gain, double offset, double traffic) {}
+    record Settings(double exposureUs, double gain, double offset, double traffic, int captureSlowdown) {
+        Settings(double exposureUs,double gain,double offset,double traffic){this(exposureUs,gain,offset,traffic,-1);}
+    }
     record Change(Instant utc, long frame, Settings value) {}
     final Instant requested;
     final ZoneId zone;
@@ -66,6 +68,11 @@ final class SerRecordingInfo {
 
     synchronized String format(int w, int h, int color, int frames, int drops, int repeats,
                                long first, long last, boolean partial) {
+        return format(w,h,color,frames,drops,repeats,first,last,partial,16);
+    }
+
+    synchronized String format(int w, int h, int color, int frames, int drops, int repeats,
+                               long first, long last, boolean partial, int bits) {
         Instant start = instant(first), end = instant(last);
         double actualFps = frames > 1 && last > first ? (frames-1)*10_000_000.0/(last-first) : 0;
         return "[" + clean(camera) + "]\r\n"
@@ -75,7 +82,7 @@ final class SerRecordingInfo {
                 + "Capture Area=" + w + "x" + h + "\r\n"
                 + "ROI=" + x + "," + y + "," + w + "," + h + "\r\n"
                 + "ReadMode=" + mode + "\r\n"
-                + "Colour Space=RAW16\r\n"
+                + "Colour Space=RAW" + bits + "\r\n"
                 + "Bayer Pattern=" + switch (color) {
                     case 8 -> "RGGB"; case 9 -> "GRBG"; case 10 -> "GBRG"; case 11 -> "BGGR"; default -> "MONO";
                 } + "\r\n" + settings(initial, "\r\n") + "\r\n"
@@ -103,7 +110,8 @@ final class SerRecordingInfo {
     private static String settings(Settings s, String separator) {
         return String.format(Locale.ROOT, "Exposure=%.4fms%sGain=%s%sOffset=%s%sUSB Traffic=%s%%",
                 s.exposureUs()/1000.0, separator, number(s.gain()), separator, number(s.offset()),
-                separator, number(s.traffic()));
+                separator, number(s.traffic()))
+                + (s.captureSlowdown()<0 ? "" : separator+"Capture Slowdown="+s.captureSlowdown());
     }
 
     private static String number(double n) {

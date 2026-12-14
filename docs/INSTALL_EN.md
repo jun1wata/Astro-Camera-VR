@@ -10,9 +10,9 @@ The Installer downloads the finished, signed APK and fetches Google’s official
 
 ## 2. Download the Windows Installer
 
-**[Download Windows Installer 1.0.8.0 (.exe)](https://github.com/jun1wata/Astro-Camera-VR/releases/latest/download/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · Free · About 87 KB
+**[Download Windows Installer 1.0.9.0 (.exe)](https://github.com/jun1wata/Astro-Camera-VR/releases/download/v0.2.11.0/Astro-Camera-VR-Installer.exe)** · Windows 11 x64 · Free · About 87 KB
 
-**Use Installer 1.0.8.0 above for v71 (v0.2.10.31).** Older installers cannot fetch v71. [Release](https://github.com/jun1wata/Astro-Camera-VR/releases/tag/v0.2.10.31)
+**Use Windows Installer 1.0.9.0 to update to v0.2.11.0.** [Release](https://github.com/jun1wata/Astro-Camera-VR/releases/tag/v0.2.11.0)
 
 For a normal installation, all you need to download is **Astro-Camera-VR-Installer.exe**. On GitHub, **Code → Download ZIP** downloads the source code. Use the Installer EXE to install the app.
 
@@ -26,10 +26,10 @@ The Windows EXE has no Authenticode signature. If SmartScreen or another securit
 
 ## 3. Install
 
-1. If Astro Camera VR is running, close it. Disconnect the QHY camera from Quest. Connect Quest to the PC with a USB data cable and approve USB debugging if prompted.
+1. If Astro Camera VR is running, close it. Disconnect the astronomy camera from Quest. Connect Quest to the PC with a USB data cable and approve USB debugging if prompted.
 2. Run **Astro-Camera-VR-Installer.exe**. Select Japanese or English using the language controls, then select **Check connection**. On first use, you may need to download the connection tools first.
 3. Select **Install**. Review the terms for Google’s connection tools if shown. The Installer checks the manifest and the APK’s size, SHA-256, and signing certificate before installing on the selected Quest.
-4. Wait for **100%** and **Installation complete**, then select **Finish**. Disconnect the PC cable and connect the QHY camera to Quest. Open **Astro Camera VR** in **Library → Unknown Sources**, allow USB access, and select **Connect**. [Meta’s instructions for opening the app](https://developers.meta.com/vr/documentation/android-apps/enable-developer-mode/)
+4. Wait for **100%** and **Installation complete**, then select **Finish**. Disconnect the PC cable and connect the astronomy camera to Quest. Open **Astro Camera VR** in **Library → Unknown Sources**, allow USB access, and select **Connect**. [Meta’s instructions for opening the app](https://developers.meta.com/vr/documentation/android-apps/enable-developer-mode/)
 
 ![Quest connected to the camera through a powered USB hub after the PC cable is removed](../images/system_image.jpg)
 
@@ -37,7 +37,7 @@ The Windows EXE has no Authenticode signature. If SmartScreen or another securit
 
 ## 4. APK downloads, updates, and existing data
 
-**Download APK Only** downloads and verifies the APK without connecting Quest. **Show APK** opens its location. If you already know how to install with ADB, you can download the same officially signed [Astro-Camera-VR_v0.2.10.31.apk](https://github.com/jun1wata/Astro-Camera-VR/releases/download/v0.2.10.31/Astro-Camera-VR_v0.2.10.31.apk) directly from Releases. Verify its SHA-256 before installing.
+**Download APK Only** downloads and verifies the APK without connecting Quest. **Show APK** opens its location. If you already know how to install with ADB, you can download the same officially signed [Astro-Camera-VR_v0.2.11.0.apk](https://github.com/jun1wata/Astro-Camera-VR/releases/download/v0.2.11.0/Astro-Camera-VR_v0.2.11.0.apk) directly from Releases. Verify its SHA-256 before installing.
 
 Disconnect the camera, connect Quest to the PC, and select **Update**. A newer version with the same official signing certificate updates the installed app in place. If the exact same version is already installed, the Installer reports that it is current and skips the update. Switching from a differently signed development or test build may require replacing the existing app. Back up your settings and saved images first, and cancel if you are unsure. The Installer asks for confirmation before removing the existing app.
 

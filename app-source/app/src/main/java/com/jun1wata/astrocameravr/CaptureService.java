@@ -334,6 +334,7 @@ public class CaptureService extends Service {
                 publishPreviewSize();
             }
             case SAVE -> requestSave(data);
+            case CAPTURE_BITS -> changeCaptureBits(data);
             case FLAT_DISPLAY -> setFlatDisplay(data.getBoolean("enabled"));
             case SSD_REMOVE -> {
                 if (closingDriveWriter != null && !closingDriveWriter.writerRunning()) closingDriveWriter = null;
@@ -1359,7 +1360,7 @@ public class CaptureService extends Service {
         w = readback.width();
         h = readback.height();
         detectBayer(readback);
-        configuredFormat = FrameFormat.packed(w, h, 8, channels, readback, 1, 1,
+        configuredFormat = FrameFormat.packed(w, h, configuredFormat.bits(), channels, readback, 1, 1,
                 hasDetectedBayer() ? detectedBayer.output() : null,
                 hasDetectedBayer() ? BayerDetection.Basis.OUTPUT : null, 0);
         if (configuredFormat == null) {
@@ -1399,12 +1400,81 @@ public class CaptureService extends Service {
         retire(AppText.get(R.string.roi_change_aborted) + reason);
     }
 
+    private Bundle lastLiveStart = new Bundle();
+    private int bitSwitchPending;
+    private ByteBuffer live16Display;
+
+    private void bitResult(boolean accepted) {
+        Bundle b = new Bundle();
+        b.putInt("captureBits", configuredFormat == null ? 8 : configuredFormat.bits());
+        b.putBoolean("accepted", accepted);
+        reply(CAPTURE_BITS_RESULT, b);
+    }
+
+    private boolean configureCaptureBits(int bits) {
+        if (configuredFormat.bits() == bits) return true;
+        if (bits != 8 && (bits != 16 || !raw16Available || channels != 1)) return false;
+        FrameFormat wanted = FrameFormat.packed(w,h,bits,channels,configuredFormat.roi(),
+                configuredFormat.binX(), configuredFormat.binY(), configuredFormat.bayer(),
+                configuredFormat.bayer() == null ? null : BayerDetection.Basis.OUTPUT, configuredFormat.readMode());
+        if (wanted == null || !allocationFits(wanted, wanted.payloadBytes())) return false;
+        int ret = call("SetQHYCCDBitsMode(" + bits + ")", () -> camera.setCaptureBits(bits));
+        diagnosticSettings.sdkSetting("transfer_bits", bits, ret, "SetQHYCCDBitsMode", "live_depth", SystemClock.elapsedRealtime());
+        if (ret != 0) return false;
+        configuredFormat = wanted;
+        previousSize = 0;
+        flatPreviewBuffer = live16Display = null;
+        publishDiagnosticFormat();
+        return true;
+    }
+
+    private void changeCaptureBits(Bundle data) {
+        int wanted = data.getInt("captureBits");
+        if (!canCapture() || ser != null || wanted == configuredFormat.bits()
+                || (wanted != 8 && (wanted != 16 || !raw16Available))) {
+            bitResult(wanted == configuredFormat.bits());
+            return;
+        }
+        Bundle resume = snapshot(data);
+        resume.putString("liveCause", "live_depth");
+        int previous = configuredFormat.bits();
+        if (!stop("capture_depth")) { bitResult(false); return; }
+        if (configureCaptureBits(wanted)) bitSwitchPending = previous;
+        else { bitResult(false); }
+        begin(resume);
+    }
+
+    private void failLiveStart(Bundle data, String reason) {
+        if (retiring || disconnectRequested) return;
+        if (bitSwitchPending == 0) {
+            state(reason, true);
+            return;
+        }
+        rollbackCaptureBits(data, reason);
+    }
+
+    private void rollbackCaptureBits(Bundle data, String reason) {
+        int previous = bitSwitchPending;
+        bitSwitchPending = 0;
+        log.add("CAPTURE_DEPTH_ROLLBACK bits=" + previous + " reason=" + reason);
+        if (!configureCaptureBits(previous)) {
+            abandon(AppText.get(R.string.capture_depth_failed));
+            return;
+        }
+        Bundle resume = new Bundle(data);
+        resume.putString("liveCause", "live_depth_rollback");
+        bitResult(false);
+        begin(resume);
+    }
+
     private void begin(Bundle data) {
         if (disconnectRequested || retiring) return;
         if (!present() || checkFd() != 0) {
             abandon("USB unavailable before Begin");
             return;
         }
+        if ("connect".equals(data.getString("liveCause")) && raw16Available
+                && data.getInt("captureBits", 8) == 16 && configureCaptureBits(16)) bitSwitchPending = 8;
         if ("user".equals(data.getString("liveCause"))) {
             long requestedAt = SystemClock.elapsedRealtime();
             for (String key : new String[]{"exposure", "gain", "offset"}) {
@@ -1440,18 +1510,22 @@ public class CaptureService extends Service {
             log.add("LIVE_SETTINGS_RESTORE cause=" + data.getString("liveCause") + " exposureGainOffsetRet=" + settingsRet);
         }
         if (settingsRet != 0) {
-            state(AppText.get(R.string.parameters_failed), true);
+            failLiveStart(data, AppText.get(R.string.parameters_failed));
             return;
         }
         long length = camera.getMemoryLength();
         int payload = configuredFormat.payloadBytes();
         log.add("GetQHYCCDMemLength ret=" + length + " payload=" + payload);
-        if (!configuredFormat.allowsSdkBytes(length)) {
+        if (!configuredFormat.allowsLiveSdkBytes(length)) {
             diagnostic("live_buffer", "blocked", null, 0, "sdk_buffer_limit");
-            state(AppText.get(R.string.sdk_buffer_invalid) + length, true);
+            failLiveStart(data, AppText.get(R.string.sdk_buffer_invalid) + length);
             return;
         }
         if (!allocationFits(configuredFormat, length)) {
+            if (bitSwitchPending != 0) {
+                failLiveStart(data, AppText.get(R.string.trial_memory_budget));
+                return;
+            }
             releaseHealthy();
             retire(AppText.get(R.string.trial_memory_budget));
             return;
@@ -1463,8 +1537,8 @@ public class CaptureService extends Service {
                 latestRaw = ByteBuffer.allocateDirect(payload);
             }
             boolean debayerAvailable = (hasDetectedBayer());
-            if (debayerAvailable && usesHalfPreview() && (debayerPreview == null || !debayerPreview.fits(payload))) {
-                debayerPreview = new DebayerPreview(payload);
+            if (debayerAvailable && usesHalfPreview() && (debayerPreview == null || !debayerPreview.fits(w * h))) {
+                debayerPreview = new DebayerPreview(w * h);
             }
             if (!debayerAvailable && usesHalfPreview() && zoomResampler == null) {
                 zoomResampler = new ZoomResampler();
@@ -1473,15 +1547,15 @@ public class CaptureService extends Service {
                 histogram = new RgbHistogram();
             }
         } catch (OutOfMemoryError e) {
-            state(AppText.get(R.string.camera_buffer_failed), true);
+            failLiveStart(data, AppText.get(R.string.camera_buffer_failed));
             return;
         } catch (LinkageError e) {
             log.add("DEBAYER_LIBRARY_ERROR " + e);
-            state(AppText.get(R.string.preview_library_failed), true);
+            failLiveStart(data, AppText.get(R.string.preview_library_failed));
             return;
         }
         if (!ensureTraffic("before_live")) {
-            if (!retiring && !disconnectRequested) state(AppText.get(R.string.traffic_start_blocked), true);
+            failLiveStart(data, AppText.get(R.string.traffic_start_blocked));
             return;
         }
         double trafficBefore = traffic;
@@ -1492,6 +1566,7 @@ public class CaptureService extends Service {
             return;
         }
         live = true;
+        lastLiveStart = new Bundle(data);
         initialTrialDeadline = trialCamera && !trialPassed ? beginAt + 5_000 : 0;
         if (disconnectRequested || detached) return; // The queued stop/detach owns the handle now.
         liveCause = data.getString("liveCause", "connect");
@@ -1618,7 +1693,8 @@ public class CaptureService extends Service {
                 log.add("LIVE_START_CONFIRMED generation=" + generation + " formatGeneration="
                         + previewLease.generation() + " trial=" + trial + " cause=" + liveCause
                         + " interruptedMs=" + (liveInterruptedAt == 0 ? 0 : now - liveInterruptedAt));
-                state("LIVE", true);
+                state("LIVE RAW" + configuredFormat.bits(), true);
+                if (bitSwitchPending != 0) { bitSwitchPending = 0; bitResult(true); }
                 Bundle format = new Bundle();
                 format.putLong("first_frame_ms", now - started);
                 format.putInt("frame_width_px", metadata[0]);
@@ -1641,6 +1717,8 @@ public class CaptureService extends Service {
                         + " " + frameFormat() + String.format(Locale.ROOT, " crc32=%08x", crc));
                 lastPixelLog = now;
             }
+            if (ser != null) recordLiveFrame(now, callEnded);
+            if (flatStack != null) readFlat(true, 0);
             if (saveRequested) save(size);
             if (usesHalfPreview()) cacheLatestRaw(size);
             if (!previewLease.inFlight() && preview != null) previewFrame(buffer, false);
@@ -1667,7 +1745,7 @@ public class CaptureService extends Service {
                 badFormat++;
                 if (lastFormatLog == 0 || now - lastFormatLog >= 1000) {
                     log.add("GetQHYCCDLiveFrame format_mismatch ret=0 trial=" + trial + " actual " + frameFormat()
-                            + " expected=" + w + "x" + h + "/8bit/" + channels + "ch"
+                             + " expected=" + w + "x" + h + "/" + configuredFormat.bits() + "bit/" + channels + "ch"
                             + " expectedPayload=" + configuredFormat.payloadBytes());
                     lastFormatLog = now;
                 }
@@ -1682,6 +1760,14 @@ public class CaptureService extends Service {
             consecutive++;
             long gap = SystemClock.elapsedRealtime() - (lastSuccess == 0 ? started : lastSuccess);
             if (gap >= stallAfter && (now >= exposureGraceUntil)) {
+                if (bitSwitchPending != 0 && successes == 0) {
+                    var resume = snapshot(lastLiveStart);
+                    if (stop("capture_depth_timeout")) rollbackCaptureBits(resume, "first_frame_timeout");
+                    else if (!retiring) abandon(AppText.get(R.string.capture_depth_failed));
+                    return;
+                }
+                if (ser != null) { closeSer(); saving.set(false); publishSaving(); }
+                if (flatStack != null) { flatStack = null; flatResult = AppText.get(R.string.flat_frames); }
                 stalled = true;
                 publishDiagnosticFrames();
                 diagnostic("live_frame_stall", "failed", result, gap, "consecutive_errors");
@@ -1727,7 +1813,8 @@ public class CaptureService extends Service {
     }
 
     private void collectHistogram(long now) {
-        Bundle result = histogram.collect(buffer, w, h, monochrome() ? null : detectedBayer.output(), now, successes, trial);
+        Bundle result = histogram.collect(buffer, w, h, monochrome() ? null : detectedBayer.output(), now, successes, trial,
+                live ? configuredFormat.bits() : 8);
         if (result == null) {
             histogram.stop();
             log.add("RGB_HISTOGRAM_STOP trial=" + trial + " reason=invalid_raw_buffer");
@@ -1820,7 +1907,8 @@ public class CaptureService extends Service {
             String pattern = detectedBayer == null ? "UNKNOWN" : detectedBayer.outputName();
             String source = detectedBayer == null ? "UNKNOWN" : detectedBayer.source().name();
             log.add("DEBAYER_CONFIG bayer=" + pattern + " evidence=" + source
-                    + " roi=" + configuredFormat.roi() + " input=RAW8/1ch sdkDebayer=false"
+                    + " roi=" + configuredFormat.roi() + " input=RAW" + configuredFormat.bits()
+                    + "/1ch sdkDebayer=false"
                     + " method=" + (hasDetectedBayer() ? "BILINEAR implementation=CPP_NATIVE" : "disabled reason=phase_unknown")
                     + " trial=" + trial);
         }
@@ -1833,7 +1921,15 @@ public class CaptureService extends Service {
 
     private void previewFrame(ByteBuffer raw, boolean cached) {
         if (crop == null) return;
-        if (live && flatDisplay && flatMaster != null && flatMaster.matches(flatKey())) {
+        // Verify the capture input, not the 8-bit display conversion of RAW16.
+        ByteBuffer captureRaw = raw;
+        if (live && configuredFormat.bits() == 16) {
+            if (live16Display == null || live16Display.capacity() != w * h) live16Display = ByteBuffer.allocateDirect(w * h);
+            if (flatDisplay && flatMaster != null && flatMaster.matches(flatKey()))
+                flatPreviewApplier().display16(raw, live16Display, 8);
+            else if (!DebayerPreview.display16(raw, live16Display, w * h, 8)) return;
+            raw = live16Display;
+        } else if (live && flatDisplay && flatMaster != null && flatMaster.matches(flatKey())) {
             if (flatPreviewBuffer == null || flatPreviewBuffer.capacity() < configuredFormat.payloadBytes()) {
                 try {
                     flatPreviewBuffer = ByteBuffer.allocateDirect(configuredFormat.payloadBytes());
@@ -1853,7 +1949,7 @@ public class CaptureService extends Service {
         long zoomProcessUs = 0;
         boolean debayered = zoom && (hasDetectedBayer());
         long now = debayered ? SystemClock.elapsedRealtime() : 0;
-        long before = checkRaw ? gammaRawChecksum(raw) : 0;
+        long before = checkRaw ? gammaRawChecksum(captureRaw) : 0;
         long previewStart = SystemClock.elapsedRealtimeNanos();
         long previewCpuStart = Debug.threadCpuTimeNanos();
         if (debayered) {
@@ -1930,7 +2026,7 @@ public class CaptureService extends Service {
             previewLease.sent(frameToken);
             if (zoom) zoomDirty = false;
             if (checkRaw) {
-                long after = gammaRawChecksum(raw);
+                long after = gammaRawChecksum(captureRaw);
                 log.add("PREVIEW_GAMMA_APPLIED gamma=" + previewGamma.setting() / 100.0
                         + " frame=" + successes + " trial=" + trial + " rawUnchanged=" + (before == after)
                         + " crcBefore=" + Long.toHexString(before) + " crcAfter=" + Long.toHexString(after));
@@ -2043,7 +2139,7 @@ public class CaptureService extends Service {
     }
 
     private Flat16.Key flatKey() {
-        if (!raw16Available || configuredFormat == null
+        if (configuredFormat == null || channels != 1 || (trialCamera && !trialPassed)
                 || configuredFormat.roi() == null || configuredFormat.readMode() == null
                 || (long)w * h > Flat16.MAX_PIXELS) return null;
         int color = serColor();
@@ -2091,10 +2187,12 @@ public class CaptureService extends Service {
         flatResult = AppText.get(R.string.flat_progress, 0);
         saving.set(true);
         publishSaving();
-        startStill(data);
+        stillDeadline = SystemClock.elapsedRealtime() + 2 * exposureTimeout(liveExposureUs);
     }
 
     private void readFlat(boolean valid, int ret) {
+        ByteBuffer flatRaw = live ? buffer : stillBuffer;
+        FrameFormat flatFormat = live ? configuredFormat : stillFormat;
         String failure = "";
         if (ret == 0 && !valid && (!trialCamera || stillAcceptedFrame)) {
             failure = AppText.get(R.string.flat_format);
@@ -2102,22 +2200,22 @@ public class CaptureService extends Service {
             flatWarmup--;
         } else if (valid) {
             try {
-                long crc = FrameDiagnostics.crc32(stillBuffer, stillFormat.payloadBytes());
+                long crc = FrameDiagnostics.crc32(flatRaw, flatFormat.payloadBytes());
                 if (crc != flatPreviousCrc) {
-                    flatStack.add(stillBuffer);
+                    flatStack.add(flatRaw, flatFormat.bits());
                     flatPreviousCrc = crc;
                     int count = flatStack.count;
                     if (count == Flat16.FRAMES) {
                         Flat16 candidate = flatStack.buildFlat();
-                        byte[] mosaic = flatStack.averageRaw();
+                        byte[] mosaic = flatStack.averageRaw(flatFormat.bits());
                         log.add("FLAT16_OK frames=" + count + " key=" + flatStack.key
-                                + " exposureUs=" + stillResume.getDouble("exposure") + " pedestal=not_subtracted");
-                        exportFlat(candidate, mosaic, stillFormat, flatStack.key.pattern(), flatDrive);
-                        finishStill(null, "");
+                                + " exposureUs=" + liveExposureUs + " pedestal=not_subtracted");
+                        exportFlat(candidate, mosaic, flatFormat, flatStack.key.pattern(), flatDrive);
+                        flatStack = null;
                         return;
                     }
                     flatResult = AppText.get(R.string.flat_progress, count);
-                    stillDeadline = SystemClock.elapsedRealtime() + exposureTimeout(stillResume.getDouble("exposure"));
+                    stillDeadline = SystemClock.elapsedRealtime() + 2 * exposureTimeout(liveExposureUs);
                     publishSaving();
                 }
             } catch (Flat16.Rejected e) {
@@ -2134,8 +2232,13 @@ public class CaptureService extends Service {
         }
         if (failure.isEmpty() && SystemClock.elapsedRealtime() >= stillDeadline)
             failure = AppText.get(R.string.flat_frames);
-        if (!failure.isEmpty()) finishStill(null, failure);
-        else worker.postDelayed(stillPoll, valid ? 0 : RETRY_MS);
+        if (!failure.isEmpty()) {
+            flatStack = null;
+            flatResult = failure;
+            saving.set(false);
+            publishSaving();
+            notice(failure);
+        }
     }
     private void exportFlat(Flat16 candidate, byte[] mosaic, FrameFormat format, int color, String drive) {
         var when = Instant.now();
@@ -2145,7 +2248,7 @@ public class CaptureService extends Service {
             case 8 -> "RGGB"; case 9 -> "GRBG"; case 10 -> "GBRG"; case 11 -> "BGGR"; default -> "MONO";
         };
         String name = "FLAT_" + when.toEpochMilli() + "_" + pattern + "_" + format.width()
-                + "x" + format.height() + "_RAW16_" + Flat16.FRAMES + "avg.png";
+                + "x" + format.height() + "_RAW" + format.bits() + "_" + Flat16.FRAMES + "avg.png";
         flatResult = AppText.get(R.string.flat_saving);
         String cameraId = flatCameraId;
         boolean wasEnabled = flatDisplay;
@@ -2224,8 +2327,12 @@ public class CaptureService extends Service {
 
     private void requestSave(Bundle data) {
         if (data.getBoolean("serStop")) {
-            if (ser != null && stillLive) finishStill(null, "");
-            else publishSaving();
+            if (ser != null) {
+                String result = closeSer();
+                saving.set(false);
+                notice(result);
+            }
+            publishSaving();
             return;
         }
         int bits = data.getInt("saveBits");
@@ -2237,7 +2344,7 @@ public class CaptureService extends Service {
             }
             closingDriveWriter = null;
         }
-        if (!canCapture() || (bits != 8 && (bits != 16 || !raw16Available))
+        if (!canCapture() || bits != configuredFormat.bits()
                 || !PreviewLease.matches(data.getLong(FORMAT_GENERATION), previewLease.generation())) {
             log.add("SAVE_REJECT bits=" + bits + " generation=" + generation);
             publishSaving();
@@ -2258,7 +2365,7 @@ public class CaptureService extends Service {
                 return;
             }
         }
-        if (bits == 16 && data.getBoolean("flatCapture")) {
+        if (data.getBoolean("flatCapture")) {
             setupFlat(data);
             return;
         }
@@ -2268,7 +2375,7 @@ public class CaptureService extends Service {
             notice(AppText.get(R.string.capture_drive_required));
             return;
         }
-        if (bits == 16 && data.getBoolean("serStart")) {
+        if (data.getBoolean("serStart")) {
             int color = serColor();
             if (color < 0) {
                 notice("SER16: Bayer配列不明");
@@ -2294,9 +2401,11 @@ public class CaptureService extends Service {
                         roi.x(), roi.y(), configuredFormat.binX(), configuredFormat.binY(),
                         readMode == null ? -1 : readMode, recordedSettings());
                 ser = new Ser16(new SerTree(getContentResolver(), android.net.Uri.parse(tree), day),
-                        w, h, color, applyFlat ? flatMaster : null, info);
+                        w, h, color, applyFlat ? flatMaster : null, info, bits);
                 serFlatActive = applyFlat;
                 nextSerStatus = 0;
+                serCaptureFps.reset();
+                serDuplicates = 0;
                 serRange = new SerRange();
                 log.add("SER16 driveDay=" + day + " file=" + ser.filename() + " ColorID=" + color);
             } catch (java.io.IOException | RuntimeException | OutOfMemoryError e) {
@@ -2310,11 +2419,25 @@ public class CaptureService extends Service {
         log.add("SAVE_REQUEST bits=" + bits + " trial=" + trial + " roi=" + configuredFormat.roi());
         saving.set(true);
         publishSaving();
-        if (bits == 8) {
-            saveRequested = true;
-            notice(AppText.get(R.string.raw8_save_next));
-        } else {
-            startStill(data);
+        if (ser == null) saveRequested = true;
+    }
+
+    private void recordLiveFrame(long now, long acquiredNs) {
+        if (!ser.error.isEmpty()) {
+            String result = closeSer();
+            saving.set(false);
+            publishSaving();
+            notice(result);
+            return;
+        }
+        Instant acquired = Instant.now();
+        ser.settingsChanged(acquired, ser.written, recordedSettings());
+        ser.offer(buffer, acquired);
+        serCaptureFps.record(acquiredNs);
+        if (now >= nextSerStatus) {
+            notice(String.format(Locale.ROOT, "SER%d REC %d frames / drop %d / fps %.1f",
+                    ser.bits, ser.written, ser.dropped, serCaptureFps.fps()));
+            nextSerStatus = now + 500;
         }
     }
 
@@ -2339,6 +2462,8 @@ public class CaptureService extends Service {
         try {
             byte[] pixels = new byte[size];
             copyPayload(pixels);
+            if (flatDisplay && flatMaster != null && flatMaster.matches(flatKey()))
+                flatMaster.new Applier().apply(ByteBuffer.wrap(pixels), configuredFormat.bits());
             writeFrame(pixels, configuredFormat, new FrameFiles.Capture(Instant.now(), capabilities.model(),
                     liveExposureUs, liveGain, liveOffset, trial, successes, monochrome(),
                     trialCamera && capabilities.color() == CameraCapabilities.Color.COLOR && !hasDetectedBayer()));
@@ -2741,7 +2866,7 @@ public class CaptureService extends Service {
                 trial, phase, traffic, sdkFps, displayFps, successes, failures,
                 failures - lastFailures, consecutive, badFormat, lastError,
                 now - (lastSuccess == 0 ? started : lastSuccess), latest, w, h,
-                recording ? 16 : 8, recording ? 1 : channels,
+                recording ? 16 : configuredFormat.bits(), recording ? 1 : channels,
                 recording ? stillBuffer.capacity() : bufferSize, cpuPct, memoryLine, fd, perf.maxCallNs() / 1000,
                 stalled ? "STALL" : "");
         if (recording) {
@@ -3019,6 +3144,7 @@ public class CaptureService extends Service {
         data.putBoolean("interactive", interactive);
         data.putBoolean("roiSaving", saving.get());
         data.putBoolean("raw16Available", raw16Available);
+        data.putInt("captureBits", configuredFormat == null ? 8 : configuredFormat.bits());
         writeFlatState(data);
         data.putDouble("traffic", traffic);
         data.putDouble("trafficMin", ranges[3]);

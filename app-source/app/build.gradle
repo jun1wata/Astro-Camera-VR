@@ -9,6 +9,10 @@ def external = rootProject.astroDependenciesDir
 def publicTree = rootProject.projectDir.canonicalFile.toPath()
 def lock = new JsonSlurper().parse(rootProject.file('config/qhy-sdk.json'))
 def appVersion = new JsonSlurper().parse(rootProject.file('config/release.json'))
+def asiLock = new JsonSlurper().parse(rootProject.file('config/asi-sdk.json'))
+def asiInput = providers.environmentVariable('ASTRO_ASI_SDK').orNull
+if (asiInput == null) throw new GradleException('Set ASTRO_ASI_SDK using tools/prepare_asi_sdk.py.')
+def asiSdk = file(asiInput).canonicalFile
 def sdk = new File(external, lock.workDirectory).canonicalFile
 def sha256 = { File file ->
     def sha = MessageDigest.getInstance('SHA-256')
@@ -20,6 +24,20 @@ def sha256 = { File file ->
     }
     sha.digest().encodeHex().toString()
 }
+asiLock.files.each { relative, entry ->
+    def input = new File(asiSdk, relative).canonicalFile
+    if (!input.toPath().startsWith(asiSdk.toPath()) || input.toPath().startsWith(publicTree)
+            || !input.isFile() || sha256(input) != entry.sha256) {
+        throw new GradleException("Unverified ASI input: ${relative}. Run tools/prepare_asi_sdk.py.")
+    }
+}
+def asiNative = new File(asiSdk, 'jniLibs').canonicalFile
+if (!asiNative.toPath().startsWith(asiSdk.toPath()) || !asiNative.isDirectory()) {
+    throw new GradleException('Invalid ASI native input directory.')
+}
+def actualAsiNative = fileTree(asiNative).files.collect { asiSdk.toPath().relativize(it.toPath()).toString().replace('\\', '/') } as Set
+def expectedAsiNative = asiLock.files.keySet().findAll { it.startsWith('jniLibs/') } as Set
+if (actualAsiNative != expectedAsiNative) throw new GradleException('Unexpected ASI native inputs.')
 lock.entries.findAll { it.target.startsWith('include/') || it.target == 'arm64-v8a/libqhyccd.a' }.each { entry ->
     def input = new File(sdk, entry.target).canonicalFile
     if (!input.toPath().startsWith(sdk.toPath()) || input.toPath().startsWith(publicTree)
@@ -96,7 +114,7 @@ android {
             cmake {
                 arguments '-DANDROID_STL=none', "-DASTRO_QHY_SDK=${sdk.absolutePath}",
                     "-DASTRO_ANDROID_LIBUSB=${usb.absolutePath}",
-                    "-DASTRO_ANDROID_LIBCXX=${libcxx.absolutePath}"
+                    "-DASTRO_ANDROID_LIBCXX=${libcxx.absolutePath}", "-DASTRO_ASI_SDK=${asiSdk.absolutePath}"
             }
         }
     }
@@ -139,3 +157,7 @@ android {
         }
     }
 }
+
+// Third-party SDK inputs are verified and kept outside this source tree.
+android.sourceSets.main.jniLibs.srcDir(asiNative)
+dependencies { implementation files(new File(asiSdk, 'zwocamera.jar')) }
